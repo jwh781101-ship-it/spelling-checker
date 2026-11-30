@@ -11,6 +11,7 @@ import { insertTemplate } from './lib/templateInsertion.mjs';
 import { callAI, verifyInBatches, missingVerification, applyVerifiedEdits } from './lib/checkFlow.mjs';
 import { pendingEvidenceItems, searchPendingEvidence } from './lib/moreEvidence.mjs';
 import './components/home-features.css';
+import './components/polish.css';
 
 async function fetchRules(refs, signal) {
   try {
@@ -70,7 +71,7 @@ function VerifyBox({ v, stage }) {
       </div>
       {VERDICT_TEXT[v.source]?.[v.verdict] && <div className="vbox-verdict">{VERDICT_TEXT[v.source][v.verdict]}</div>}
       {v.verificationFailed && <div className="vbox-explain">공식 자료 대조 응답을 받지 못했어요. 웹 자료는 참고만 해 주세요.</div>}
-      {v.explain && <div className="vbox-explain"><strong>AI 대조 설명 (판단이 틀릴 수 있음): </strong>{v.explain}</div>}
+      {v.explain && <div className="vbox-explain"><strong>AI 설명: </strong>{v.explain}</div>}
       {v.sources?.map((s, k) => (
         <a key={k} className="vbox-src" href={s.url} target="_blank" rel="noopener noreferrer">
           📎 {s.title || s.url}
@@ -691,11 +692,10 @@ export default function Home() {
           <a href="#result-suggestions" onClick={() => setReviewMode('all')}>제안 <strong>{overview.suggested}곳</strong></a>
           <a href="#result-applied">반영 <strong>{overview.applied}곳</strong></a>
           <a href={overview.review ? '#result-review-needed' : '#result-suggestions'} onClick={() => { setReviewMode('all'); if (overview.review) setTimeout(() => document.getElementById('result-review-needed')?.scrollIntoView({block:'start'}), 0); }}>확인 필요 <strong>{overview.review}곳</strong></a>
-          <p>제안은 AI와 빠른 결과를 합친 수이며, 확인 필요에는 직접 선택하지 않은 미확인 항목이 포함됩니다.</p>
         </nav>}
         {quickActive && mode === 'check' && (!result || visibleQuickErrors.length > 0) && <div className="result-card show quick-results" ref={resultRef} aria-live="polite" id={result && !result.errors.length ? 'result-suggestions' : undefined}>
-          <div className="score-banner"><div className="score-text"><h3>먼저 찾은 표현 {visibleQuickErrors.length}곳</h3><p>일부 표현만 찾은 참고 결과입니다. 직접 확인하고 바꿀 수 있습니다.</p></div></div>
-          <div className="errors-sec">{visibleQuickErrors.length === 0 ? <p>{duplicateQuickCount > 0 ? '먼저 찾은 표현은 중복 없이 아래 AI 결과에 함께 표시합니다.' : '먼저 찾은 표현은 없어요. AI 검사 결과도 확인해 주세요.'}</p> : visibleQuickErrors.map((err, i) => <div id={result && i === 0 ? 'result-review-needed' : undefined} className="error-item" key={`${err.start}-${err.end}-${i}`}><div className="err-num">{i+1}</div><div className="err-body"><div className="err-words"><span className="word-wrong">{err.wrong}</span> → <span className="word-right">{err.right}</span></div><p>위치: {Array.from(text.slice(0, err.start)).length + 1}~{Array.from(text.slice(0, err.end)).length}번째</p><div className="err-reason">{err.reason}</div>{err.source && <p><a href={err.source.sourceUrl} target="_blank" rel="noopener noreferrer">관련 자료 보기: {err.source.sourceName}</a></p>}<div className="accuracy-choice"><button type="button" onClick={event => requestQuick(err, event.currentTarget)}>이 위치만 바꾸기</button></div></div></div>)}</div>
+          <div className="score-banner"><div className="score-text"><h3>먼저 찾은 표현 {visibleQuickErrors.length}곳</h3></div></div>
+          <div className="errors-sec">{visibleQuickErrors.length === 0 ? <p>{duplicateQuickCount > 0 ? '아래 결과에 함께 표시했어요.' : '먼저 찾은 표현은 없어요.'}</p> : visibleQuickErrors.map((err, i) => <div id={result && i === 0 ? 'result-review-needed' : undefined} className="error-item" key={`${err.start}-${err.end}-${i}`}><div className="err-num">{i+1}</div><div className="err-body"><div className="err-words"><span className="word-wrong">{err.wrong}</span> → <span className="word-right">{err.right}</span></div><p>위치: {Array.from(text.slice(0, err.start)).length + 1}~{Array.from(text.slice(0, err.end)).length}번째</p><div className="err-reason">{err.reason}</div>{err.source && <p><a href={err.source.sourceUrl} target="_blank" rel="noopener noreferrer">관련 자료 보기: {err.source.sourceName}</a></p>}<div className="accuracy-choice"><button type="button" onClick={event => requestQuick(err, event.currentTarget)}>이 위치만 바꾸기</button></div></div></div>)}</div>
         </div>}
 
         {pendingQuick && <section className="template-confirm" role="group" aria-labelledby="quick-confirm-title" aria-describedby="quick-confirm-description" ref={quickPromptRef} tabIndex={-1}>
@@ -733,16 +733,14 @@ export default function Home() {
         {/* 결과 */}
         {result && (
           <div className="result-card show" ref={resultRef} id={!result.errors.length && !visibleQuickErrors.length ? 'result-suggestions' : undefined}>
-            <div className={`score-banner ${result.hasErrors ? 'has-errors' : 'perfect'}`}>
-              <span className="score-emoji">{result.hasErrors ? '📌' : '🎉'}</span>
+            {(!result.hasErrors || result.truncated) && <div className={`score-banner ${result.hasErrors ? 'has-errors' : 'perfect'}`}>
+              {!result.hasErrors && <span className="score-emoji">🎉</span>}
               <div className="score-text">
-                <h3>{result.hasErrors ? `AI 제안 ${result.errors.length}곳 · 적용 ${correction.appliedCount}곳` : 'AI 교정 제안이 없어요'}</h3>
-                <p>{result.overallComment}</p>
+                {!result.hasErrors && <h3>AI가 더 고칠 곳을 못 찾았어요</h3>}
                 {result.truncated && <p role="status">후보가 많아 일부만 표시합니다. 글을 나누어 다시 검사해 주세요.</p>}
                 {!result.hasErrors && currentQuickErrors.length > 0 && <p>먼저 찾은 표현 {currentQuickErrors.length}곳은 위에서 확인해 주세요.</p>}
-                {duplicateQuickCount > 0 && <p>먼저 찾은 표현 중 {duplicateQuickCount}곳은 아래 AI 제안과 같은 내용입니다. 중복 없이 한 번만 표시합니다.</p>}
               </div>
-            </div>
+            </div>}
             {['local','nikl','web'].includes(verifyStage) && (
               <div className="verify-status">
                 <div className="spinner small"></div>
@@ -750,17 +748,12 @@ export default function Home() {
                 <button type="button" className="check-cancel" onClick={additionalSearchRef.current && additionalSearchRef.current === requestControllerRef.current ? () => cancelInspection(true) : cancelInspection}>검사 취소</button>
               </div>
             )}
-            {verifyStage === 'done' && (
-              <div className="verify-status done">
-                {result.errors.length ? (Object.values(verify).some(v => v.verificationFailed) ? '공식 자료 대조를 마쳤지만 일부 확인에 실패했습니다.' : '공식 자료 대조를 마쳤습니다.') : 'AI가 제안한 항목이 없어 자료 대조할 항목이 없습니다.'} 국립국어원 자료 {Object.values(verify).filter(v => v.source === 'nikl').length}개 발견 · 웹 자료 {Object.values(verify).filter(v => v.source === 'web').length}개 발견 · 근거 미확인 {Object.values(verify).filter(v => v.source === 'none').length}개 · 검증 응답 누락·실패 {Object.values(verify).filter(v => v.verificationFailed).length}개
-              </div>
-            )}
-            {elapsedMs!==null && <p className="check-time" role="status">{result.profile==='full'?'AI 검사와 자료 대조 종료':'자료 검색 포함 검사 종료'} · {(elapsedMs/1000).toFixed(1)}초{result.profile==='full'?' · 실시간 웹 검색 생략':''}</p>}
+            {verifyStage === 'done' && Object.values(verify).some(v => v.verificationFailed) && <div className="verify-status done warn" role="status">일부 항목은 자료 대조에 실패해 원문을 유지했어요.</div>}
             {verifyStage==='cancelled' && <div className="check-more" role="status"><p>자료 대조가 취소되어 완료되지 않았습니다. 현재 결과와 직접 선택한 내용은 유지됩니다. 미확인 제안만 추가 검색하거나 원문 전체를 다시 검사할 수 있습니다.</p></div>}
-            {['done','cancelled'].includes(verifyStage) && pendingEvidence.length > 0 && <div className="check-more"><button type="button" onClick={searchUnresolvedEvidence}>확인이 필요한 {pendingEvidence.length}곳만 추가 검색</button><p>이미 찾은 AI 제안만 다시 자료와 대조합니다. 원문 전체를 다시 검사하지 않으며, 기존 선택은 유지합니다. 위치가 불명확하거나 겹친 항목과 직접 선택한 항목은 검색하지 않습니다. 시간이 더 걸릴 수 있습니다.</p></div>}
-            {(['done','cancelled'].includes(verifyStage) && (result.profile==='full' || verifyStage==='cancelled')) && <div className="check-more"><button type="button" onClick={()=>checkSpellingDirect(result.originalText,'thorough')}>자료 검색까지 다시 검사</button><p>원문 전체를 외부 AI 서비스에 다시 보내고 웹 자료도 찾습니다. 시간이 더 걸릴 수 있습니다. 직접 선택한 적용·유지 내용은 초기화됩니다. 재검사를 취소하거나 실패하면 이전 결과와 선택이 복원됩니다.</p></div>}
+            {['done','cancelled'].includes(verifyStage) && pendingEvidence.length > 0 && <div className="check-more"><button type="button" onClick={searchUnresolvedEvidence}>확인이 필요한 {pendingEvidence.length}곳만 추가 검색</button><p>찾은 제안만 다시 자료와 대조합니다. 선택은 그대로 유지돼요.</p></div>}
+            {(['done','cancelled'].includes(verifyStage) && (result.profile==='full' || verifyStage==='cancelled')) && <div className="check-more"><button type="button" onClick={()=>checkSpellingDirect(result.originalText,'thorough')}>자료 검색까지 다시 검사</button><p>글 전체를 AI에 다시 보내 웹 자료까지 찾습니다. 시간이 더 걸리고 직접 고른 선택은 초기화돼요.</p></div>}
             <div className="corrected-sec" id="result-applied" tabIndex={-1}>
-              <div className="sec-label">현재 반영된 글</div><p>자동 반영되지 않은 제안은 원문으로 남아 있습니다. 복사 전에 수정 내역을 확인해 주세요.</p>
+              <div className="sec-label">현재 반영된 글</div><p className="sec-note">복사하기 전에 아래 수정 내역을 확인해 주세요.</p>
               <div className="corrected-text">{correction.segments.map((segment, i) => segment.marked ? <mark key={segment.id || i}>{segment.text}</mark> : <span key={i}>{segment.text}</span>)}</div>
             </div>
             {result.errors?.length > 0 && (
@@ -784,12 +777,12 @@ export default function Home() {
                       <div className={`err-reason${err.protectedWarning ? ' protected-warning' : ''}`}>{err.explain || err.reason}</div>
                       {err.officialQuickSource && <p><a href={err.officialQuickSource.sourceUrl} target="_blank" rel="noopener noreferrer">관련 자료 보기: {err.officialQuickSource.sourceName}</a> (별도 참고 자료)</p>}
                       {err.example && <div className="err-example">예) {err.example}</div>}
-                      <p>{err.manual === 'apply' ? '직접 적용 선택' : err.manual === 'keep' ? '직접 원문 유지 선택' : err.status === 'applied' ? 'AI의 공식 자료 대조 결과를 적용했어요' : err.status === 'pending' ? '자료 대조 중 · 원문 유지' : err.status === 'kept' && verify[err.id]?.source === 'nikl' && verify[err.id]?.verdict === '둘다가능' ? '원문도 허용되어 유지' : err.status === 'kept' ? '원문 유지' : '자료 또는 적용 판단 확인 필요 · 원문 유지'}</p>
+                      <p className="err-status">{err.manual ? '직접 선택함' : err.status === 'applied' ? '자료 대조 후 자동 적용' : err.status === 'pending' ? '자료 대조 중' : err.status === 'kept' && verify[err.id]?.source === 'nikl' && verify[err.id]?.verdict === '둘다가능' ? '원문도 맞는 표현이라 유지' : err.status === 'kept' ? '원문 유지' : '확인 필요 · 원문 유지'}</p>
                       {['부분','AI교정틀림'].includes(verify[err.id]?.verdict) && <p role="status">AI의 자료 대조 판단이 최초 제안과 다릅니다. 최초 제안: {err.right} · 대조 대안: {verify[err.id]?.officialRight || '확인 불가'}. 자동 적용하지 않았으니 자료와 문맥을 확인해 주세요.</p>}
                       {(err.start === null || err.overlap) && <p>위치가 모호하거나 다른 제안과 겹쳐 적용할 수 없어요.</p>}
                       <div className="accuracy-choice" role="group" aria-label={`${i + 1}번 수정 선택`}>
-                        <button type="button" disabled={err.start === null || err.overlap} aria-pressed={overview.appliedIds.has(err.id)} onClick={() => chooseCorrection(err.id, 'apply')}>이 교정 적용{overview.appliedIds.has(err.id) ? ' · 선택됨' : ''}</button>
-                        <button type="button" aria-pressed={!overview.appliedIds.has(err.id)} onClick={() => chooseCorrection(err.id, 'keep')}>원문 유지{!overview.appliedIds.has(err.id) ? ' · 선택됨' : ''}</button>
+                        <button type="button" disabled={err.start === null || err.overlap} aria-pressed={overview.appliedIds.has(err.id)} onClick={() => chooseCorrection(err.id, 'apply')}>이 교정 적용{overview.appliedIds.has(err.id) && <span className="sr-only"> 선택됨</span>}</button>
+                        <button type="button" aria-pressed={!overview.appliedIds.has(err.id)} onClick={() => chooseCorrection(err.id, 'keep')}>원문 유지{!overview.appliedIds.has(err.id) && <span className="sr-only"> 선택됨</span>}</button>
                       </div>
                       <details className="review-evidence">
                         <summary>근거와 자료 대조 자세히 보기</summary>
