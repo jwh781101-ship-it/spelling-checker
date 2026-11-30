@@ -44,3 +44,7 @@ textarea, input { word-break: normal; overflow-wrap: anywhere; }
   main { max-width: 760px; }
   .result-card .accuracy-choice { grid-template-columns: repeat(2, minmax(0, 220px)); }
 }
+
+.check-note { margin-top: 6px; }
+.check-note summary { font-size: 0.8rem; color: var(--ink-faint); cursor: pointer; padding: 4px 0; }
+.check-note p { font-size: 0.8rem; line-height: 1.6; color: var(--ink-faint); margin: 4px 0 0; }
