@@ -18,6 +18,8 @@ import { knowledgeForText, knowledgeSummary } from '../../lib/kornorms';
 import { parseModelJSON } from '../../lib/knowledge.mjs';
 import { anchorEdits } from '../../lib/corrections.mjs';
 import { getFuneralDictionaryEntry } from '../../data/funeralTerms.mjs';
+// 이미 올바른 표기를 AI가 다른 말로 바꾸자고 하는 경우(예: 왠지→왜인지)를 걸러냅니다.
+const KNOWN_OK=['왠지','웬만','웬일','오랜만','금세','며칠','어떡해','설렘','희한','어이없','깨끗이','일일이','곰곰이','낱낱이','번번이','틈틈이','봬요','윷놀이','널찍','짭짤','내로라','어쭙잖'];
 export const maxDuration = 60;
 export async function POST(request) {
   try {
@@ -51,7 +53,7 @@ export async function POST(request) {
     const parsed=parseModelJSON((data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
     if(mode==='dict')return Response.json({text:JSON.stringify({...parsed,sourceType:'ai'}),stop:data.stop_reason});
     if(!Array.isArray(parsed.errors))return Response.json({error:'검사 결과 형식을 확인하지 못했습니다. 원문은 바꾸지 않았습니다.'},{status:502});
-    const validCandidates=parsed.errors.filter(e=>e&&e.confidence==='high'&&typeof e.wrong==='string'&&e.wrong.length<=120&&typeof e.right==='string'&&e.right.length<=150&&e.right.trim()!==e.wrong.trim());
+    const validCandidates=parsed.errors.filter(e=>e&&e.confidence==='high'&&typeof e.wrong==='string'&&e.wrong.length<=120&&typeof e.right==='string'&&e.right.length<=150&&e.right.trim()!==e.wrong.trim()&&!KNOWN_OK.some(w=>e.wrong.trim().startsWith(w)));
     const truncated=validCandidates.length>30;
     const candidates=validCandidates.slice(0,30).map(e=>({wrong:e.wrong,right:e.right,start:e.start,end:e.end,anchorBefore:typeof e.anchorBefore==='string'?e.anchorBefore.slice(-40):'',anchorAfter:typeof e.anchorAfter==='string'?e.anchorAfter.slice(0,40):'',type:String(e.type||'맞춤법').slice(0,20),explain:String(e.explain||'').slice(0,500),rule:knowledge.ruleIds.includes(e.rule)?e.rule:'',context:String(e.context||'').slice(0,600),confidence:'high',status:'pending'}));
     const errors=anchorEdits(text,candidates);
