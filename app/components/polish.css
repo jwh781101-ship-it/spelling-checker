@@ -1,0 +1,46 @@
+/* 화면 크기와 상관없이 한글이 어색하게 끊기지 않도록 다듬은 스타일 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, .err-reason, .vbox-explain, .sec-note { text-wrap: pretty; }
+textarea, input { word-break: normal; overflow-wrap: anywhere; }
+.corrected-text, .vbox, .rbox, .vbox-src, .rbox-link, .vbox-quote, .err-reason, .err-words, .check-more p { word-break: keep-all; overflow-wrap: anywhere; }
+.error-item .rbox-link, .error-item .vbox-src, .vbox-src { word-break: keep-all; overflow-wrap: anywhere; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 결과 상단 요약 */
+.result-card .score-banner { padding: 12px 16px; gap: 10px; }
+.result-card .score-emoji { font-size: 1.5rem; line-height: 1; }
+.result-card .score-text h3 { font-size: 1.05rem; margin: 0; }
+.result-card .score-text p { font-size: 0.85rem; margin-top: 2px; }
+.quick-results .score-banner { background: #f5ede0; border-bottom: 1.5px solid var(--border); }
+.quick-results .score-text h3 { color: var(--ink); }
+.verify-status.done.warn { background: #fff6e5; border-color: #e2b67f; color: #8a4b08; font-size: 0.9rem; }
+.corrected-sec .sec-note { font-size: 0.85rem; color: var(--ink-faint); margin: -4px 0 10px; }
+.check-more { padding: 0 16px 14px; }
+.check-more p { font-size: 0.82rem; margin-top: 8px; }
+.check-more button { width: 100%; }
+.err-status { font-size: 0.82rem; color: var(--ink-faint); margin: 4px 0 2px; font-weight: 500; }
+
+/* 적용 / 원문 유지 버튼은 어떤 화면에서도 한 줄 */
+.result-card .accuracy-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.result-card .accuracy-choice button { white-space: nowrap; word-break: keep-all; padding: 10px 6px; font-size: clamp(0.86rem, 3.9vw, 1rem); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.result-card .accuracy-choice button[aria-pressed="true"]::before { content: "✓"; font-weight: 800; }
+.result-card .accuracy-choice button:only-child { grid-column: 1 / -1; }
+.er-choices button, .er-nav button, .review-view-switch button, .app-feature-switch button { white-space: nowrap; word-break: keep-all; }
+
+/* 모바일 */
+@media (max-width: 600px) {
+  .result-card .score-banner { padding: 10px 12px; }
+  .result-card .corrected-sec { padding: 14px 12px; }
+  .result-card .corrected-text { padding: 12px 14px; font-size: 1.05rem; line-height: 1.9; }
+  .result-card .verify-status { margin: 12px 12px 0; }
+  .result-card .check-more { padding: 0 12px 12px; }
+  .result-overview a { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; }
+}
+
+/* 넓은 화면 */
+@media (min-width: 900px) {
+  main { max-width: 760px; }
+  .result-card .accuracy-choice { grid-template-columns: repeat(2, minmax(0, 220px)); }
+}
