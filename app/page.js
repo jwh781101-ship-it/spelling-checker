@@ -71,7 +71,7 @@ function VerifyBox({ v, stage }) {
       </div>
       {VERDICT_TEXT[v.source]?.[v.verdict] && <div className="vbox-verdict">{VERDICT_TEXT[v.source][v.verdict]}</div>}
       {v.verificationFailed && <div className="vbox-explain">공식 자료 대조 응답을 받지 못했어요. 웹 자료는 참고만 해 주세요.</div>}
-      {v.explain && <div className="vbox-explain"><strong>AI 설명: </strong>{v.explain}</div>}
+      {v.explain && <div className="vbox-explain"><strong>AI 대조 설명 (판단이 틀릴 수 있음): </strong>{v.explain}</div>}
       {v.sources?.map((s, k) => (
         <a key={k} className="vbox-src" href={s.url} target="_blank" rel="noopener noreferrer">
           📎 {s.title || s.url}
@@ -750,8 +750,8 @@ export default function Home() {
             )}
             {verifyStage === 'done' && Object.values(verify).some(v => v.verificationFailed) && <div className="verify-status done warn" role="status">일부 항목은 자료 대조에 실패해 원문을 유지했어요.</div>}
             {verifyStage==='cancelled' && <div className="check-more" role="status"><p>자료 대조가 취소되어 완료되지 않았습니다. 현재 결과와 직접 선택한 내용은 유지됩니다. 미확인 제안만 추가 검색하거나 원문 전체를 다시 검사할 수 있습니다.</p></div>}
-            {['done','cancelled'].includes(verifyStage) && pendingEvidence.length > 0 && <div className="check-more"><button type="button" onClick={searchUnresolvedEvidence}>확인이 필요한 {pendingEvidence.length}곳만 추가 검색</button><p>찾은 제안만 다시 자료와 대조합니다. 선택은 그대로 유지돼요.</p></div>}
-            {(['done','cancelled'].includes(verifyStage) && (result.profile==='full' || verifyStage==='cancelled')) && <div className="check-more"><button type="button" onClick={()=>checkSpellingDirect(result.originalText,'thorough')}>자료 검색까지 다시 검사</button><p>글 전체를 AI에 다시 보내 웹 자료까지 찾습니다. 시간이 더 걸리고 직접 고른 선택은 초기화돼요.</p></div>}
+            {['done','cancelled'].includes(verifyStage) && pendingEvidence.length > 0 && <div className="check-more"><button type="button" onClick={searchUnresolvedEvidence}>확인이 필요한 {pendingEvidence.length}곳만 추가 검색</button><p>찾은 제안만 다시 자료와 대조합니다. 선택은 그대로 유지돼요.</p><details className="check-note"><summary>자세한 안내</summary><p>이미 찾은 AI 제안만 다시 자료와 대조합니다. 원문 전체를 다시 검사하지 않으며, 기존 선택은 유지합니다. 위치가 불명확하거나 겹친 항목과 직접 선택한 항목은 검색하지 않습니다. 시간이 더 걸릴 수 있습니다.</p></details></div>}
+            {(['done','cancelled'].includes(verifyStage) && (result.profile==='full' || verifyStage==='cancelled')) && <div className="check-more"><button type="button" onClick={()=>checkSpellingDirect(result.originalText,'thorough')}>자료 검색까지 다시 검사</button><p>글 전체를 AI에 다시 보내 웹 자료까지 찾습니다. 시간이 더 걸리고 직접 고른 선택은 초기화돼요.</p><details className="check-note"><summary>자세한 안내</summary><p>원문 전체를 외부 AI 서비스에 다시 보내고 웹 자료도 찾습니다. 시간이 더 걸릴 수 있습니다. 직접 선택한 적용·유지 내용은 초기화됩니다. 재검사를 취소하거나 실패하면 이전 결과와 선택이 복원됩니다.</p></details></div>}
             <div className="corrected-sec" id="result-applied" tabIndex={-1}>
               <div className="sec-label">현재 반영된 글</div><p className="sec-note">복사하기 전에 아래 수정 내역을 확인해 주세요.</p>
               <div className="corrected-text">{correction.segments.map((segment, i) => segment.marked ? <mark key={segment.id || i}>{segment.text}</mark> : <span key={i}>{segment.text}</span>)}</div>
