@@ -3,7 +3,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
 h1, h2, h3, h4 { text-wrap: balance; }
 p, li, .err-reason, .vbox-explain, .sec-note { text-wrap: pretty; }
-textarea, input { word-break: normal; overflow-wrap: anywhere; }
+textarea, input { overflow-wrap: anywhere; }
 .corrected-text, .vbox, .rbox, .vbox-src, .rbox-link, .vbox-quote, .err-reason, .err-words, .check-more p { word-break: keep-all; overflow-wrap: anywhere; }
 .error-item .rbox-link, .error-item .vbox-src, .vbox-src { word-break: keep-all; overflow-wrap: anywhere; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -36,7 +36,6 @@ textarea, input { word-break: normal; overflow-wrap: anywhere; }
   .result-card .corrected-text { padding: 12px 14px; font-size: 1.05rem; line-height: 1.9; }
   .result-card .verify-status { margin: 12px 12px 0; }
   .result-card .check-more { padding: 0 12px 12px; }
-  .result-overview a { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; }
 }
 
 /* 넓은 화면 */
@@ -48,3 +47,32 @@ textarea, input { word-break: normal; overflow-wrap: anywhere; }
 .check-note { margin-top: 6px; }
 .check-note summary { font-size: 0.8rem; color: var(--ink-faint); cursor: pointer; padding: 4px 0; }
 .check-note p { font-size: 0.8rem; line-height: 1.6; color: var(--ink-faint); margin: 4px 0 0; }
+
+/* 먼저 찾은 표현 카드: 번호 옆에 단어, 설명은 카드 전체 너비 사용 */
+.quick-results .error-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px 8px; align-items: start; }
+.quick-results .error-item > .err-body { display: contents; }
+.quick-results .error-item > .err-body > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.quick-results .error-item > .err-body > .err-words { grid-column: 2; grid-row: 1; align-self: center; }
+.quick-results .error-item > .err-num { grid-column: 1; grid-row: 1; }
+.error-item a { color: #1f4fa8; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.error-item .err-reason { line-height: 1.65; }
+
+@media (max-width: 600px) {
+  main { padding-left: 12px; padding-right: 12px; }
+  .card-head { padding: 12px 14px; gap: 8px; }
+  .card-head h2 { white-space: nowrap; font-size: 1rem; }
+  .ta-wrap { padding: 14px 14px 10px; }
+  .voice-row { padding: 10px 14px; }
+  .btn-row { padding: 12px 14px 14px; gap: 8px; }
+  .btn-row button { flex: 1 1 0; min-width: 0; white-space: nowrap; word-break: keep-all; padding-left: 8px; padding-right: 8px; letter-spacing: 0; }
+  .result-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .result-overview a { flex-direction: column; gap: 2px; min-height: 54px; padding: 6px 4px; font-size: 0.85rem; line-height: 1.3; text-align: center; }
+  .quick-results .errors-sec, .result-card > .errors-sec { padding: 12px 8px; }
+}
+@media (max-width: 360px) {
+  html { font-size: 16.5px; }
+  .card-head h2 { font-size: 0.95rem; }
+}
+
+.card-head h2 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card-head .btn-clear-head { flex: none; margin-left: auto; white-space: nowrap; }
