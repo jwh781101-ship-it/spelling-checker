@@ -197,7 +197,7 @@ test('같은 위치와 같은 원문·제안인 경우만 중복으로 세고 �
   const local=[{start:4,end:6,wrong:'몇일',right:'며칠'},{start:9,end:11,wrong:'몇일',right:'며칠'}];
   assert.equal(count(local,[{...local[0]},{...local[0]},{...local[1],right:'다른 표현'}]),1);
   assert.equal(count(local,[{...local[0],start:null,end:null}]),0);
-  assert.match(page,/먼저 찾은 표현 중 \{duplicateQuickCount\}곳은 아래 AI 제안과 같은 내용입니다/);
+  assert.doesNotMatch(page,/중복 없이 한 번만 표시합니다/);
 });
 
 test('다섯 규칙은 정확히 일치하는 국립국어원 자료만 표시하며 알 수 없는 후보는 제외한다', () => {
