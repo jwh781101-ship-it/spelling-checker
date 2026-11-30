@@ -736,7 +736,7 @@ export default function Home() {
             {(!result.hasErrors || result.truncated) && <div className={`score-banner ${result.hasErrors ? 'has-errors' : 'perfect'}`}>
               {!result.hasErrors && <span className="score-emoji">🎉</span>}
               <div className="score-text">
-                {!result.hasErrors && <h3>AI가 더 고칠 곳을 못 찾았어요</h3>}
+                {!result.hasErrors && <h3>AI가 추가로 찾은 곳은 없어요</h3>}
                 {result.truncated && <p role="status">후보가 많아 일부만 표시합니다. 글을 나누어 다시 검사해 주세요.</p>}
                 {!result.hasErrors && currentQuickErrors.length > 0 && <p>먼저 찾은 표현 {currentQuickErrors.length}곳은 위에서 확인해 주세요.</p>}
               </div>
