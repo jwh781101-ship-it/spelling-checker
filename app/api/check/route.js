@@ -51,7 +51,7 @@ export async function POST(request) {
     const parsed=parseModelJSON((data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
     if(mode==='dict')return Response.json({text:JSON.stringify({...parsed,sourceType:'ai'}),stop:data.stop_reason});
     if(!Array.isArray(parsed.errors))return Response.json({error:'검사 결과 형식을 확인하지 못했습니다. 원문은 바꾸지 않았습니다.'},{status:502});
-    const validCandidates=parsed.errors.filter(e=>e&&e.confidence==='high'&&typeof e.wrong==='string'&&e.wrong.length<=120&&typeof e.right==='string'&&e.right.length<=150);
+    const validCandidates=parsed.errors.filter(e=>e&&e.confidence==='high'&&typeof e.wrong==='string'&&e.wrong.length<=120&&typeof e.right==='string'&&e.right.length<=150&&e.right.trim()!==e.wrong.trim());
     const truncated=validCandidates.length>30;
     const candidates=validCandidates.slice(0,30).map(e=>({wrong:e.wrong,right:e.right,start:e.start,end:e.end,anchorBefore:typeof e.anchorBefore==='string'?e.anchorBefore.slice(-40):'',anchorAfter:typeof e.anchorAfter==='string'?e.anchorAfter.slice(0,40):'',type:String(e.type||'맞춤법').slice(0,20),explain:String(e.explain||'').slice(0,500),rule:knowledge.ruleIds.includes(e.rule)?e.rule:'',context:String(e.context||'').slice(0,600),confidence:'high',status:'pending'}));
     const errors=anchorEdits(text,candidates);
