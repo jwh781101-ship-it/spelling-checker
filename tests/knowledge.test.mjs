@@ -5,8 +5,8 @@ import { makeKnowledgeIndex, retrieveKnowledge, filterSeenSources, normalizeVeri
 const rules=JSON.parse(fs.readFileSync(new URL('../app/data/kornorms.json',import.meta.url),'utf8'));
 const cases=JSON.parse(fs.readFileSync(new URL('../app/data/usageCases.json',import.meta.url),'utf8'));
 const index=makeKnowledgeIndex(rules.rules,cases);
-test('공식 규범 348개와 40개 용례의 ID·연결 무결성',()=>{
- assert.equal(rules.rules.length,348);assert.equal(cases.length,40);assert.equal(new Set(rules.rules.map(r=>r.id)).size,348);
+test('공식 규범 348개와 41개 용례의 ID·연결 무결성',()=>{
+ assert.equal(rules.rules.length,348);assert.equal(cases.length,41);assert.equal(new Set(rules.rules.map(r=>r.id)).size,348);
  for(const c of cases)for(const id of c.ruleIds)assert.ok(rules.rules.some(r=>r.id===id),id);
 });
 test('사이시옷 오기에서도 공식 조문과 사례 검색',()=>{
@@ -50,4 +50,8 @@ test('되다·뵈다 활용형도 해당 공식 용례를 우선 검색',()=>{fo
 test('실제 인용문에 후보가 없으면 관련 조항이어도 자동 적용 근거로 삼지 않는다',()=>{
  const no=normalizeVerification(item,yes,evidence);assert.equal(no.evidence.candidateMentioned,false);
  const withCandidate=normalizeVerification(item,yes,{rule:{id:'M42'},ruleQuote:'할 수 있다'});assert.equal(withCandidate.evidence.candidateMentioned,true);
+});
+
+test('보라빛 같은 사이시옷 오기에서도 제30항과 용례를 검색',()=>{
+ for(const t of ['보라빛','우유빛 피부','나이값을 못 하네','담배값이 올랐다']){const r=retrieveKnowledge(index,t);assert.ok(r.ruleIds.includes('M30'),t);assert.ok(r.caseIds.includes('C041'),t);}
 });

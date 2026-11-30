@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { QUICK_RULES, findQuickErrors } from '../app/lib/quickCheck.mjs';
 
 test('소수의 보수적인 규칙만 공개한다', () => {
-  assert.ok(QUICK_RULES.length > 0 && QUICK_RULES.length <= 5);
+  assert.ok(QUICK_RULES.length > 0 && QUICK_RULES.length <= 20);
   assert.equal(QUICK_RULES.some((r) => r.wrong === '몇 일'), false);
 });
 test('반복 오류와 이모지 뒤 UTF-16 위치를 독립적으로 반환한다', () => {
@@ -78,4 +78,11 @@ test('작은따옴표의 축약 예외는 양쪽이 영문일 때만 허용한�
  for(const text of ["한'역활'이다", "A'역활'이다", "한'A 역활", "A'한 역활"]) assert.deepEqual(findQuickErrors(text),[],text);
  assert.deepEqual(findQuickErrors("'don't 역활' 설겆이").map(e=>e.wrong),['설겆이']);
  assert.deepEqual(findQuickErrors('‘don’t 역활’ 설겆이').map(e=>e.wrong),['설겆이']);
+});
+
+test('사이시옷 규칙은 독립 어절과 안전한 조사만 검출하고 올바른 표기는 건드리지 않는다',()=>{
+ const text='보라빛 하늘, 우유빛 피부와 연두빛 잎, 장미빛 미래, 무지개빛으로, 나이값을, 담배값이 오르고 최대값과 최소값, 절대값, 대표값';
+ assert.deepEqual(findQuickErrors(text).map(e=>e.right),['보랏빛','우윳빛','연둣빛','장밋빛','무지갯빛','나잇값','담뱃값','최댓값','최솟값','절댓값','대푯값']);
+ for(const e of findQuickErrors(text)) assert.equal(text.slice(e.start,e.end),e.wrong);
+ for(const t of ['보랏빛 하늘','우윳빛','연둣빛','장밋빛','무지갯빛','나잇값','담뱃값','최댓값','핑크빛','분홍빛','연보라빛','보라빛깔','"보라빛"','https://example.com/보라빛','보라빛2']) assert.deepEqual(findQuickErrors(t),[],t);
 });
