@@ -61,6 +61,8 @@ export function buildFixItems({ text, ai = null, verify = {}, stage = '', source
     if (overlapsProtectedRange(ranges, err.start, err.end)) { items.push({ ...base, status: 'protected', note: NOTE.protected }); continue; }
     // 빠른 규칙이 이미 보여 준 낱말 안쪽만 가리키는 AI 제안은 목록에서 뺀다(빠른 규칙의 교정이 우선).
     if (validSpan(text, err) && quick.some(q => !q.protected && q.start <= err.start && err.end <= q.end)) continue;
+    // 빠른 규칙이 정한 띄어쓰기 교정(공백 한 칸, 조사 붙이기)과 겹치는 AI의 띄어쓰기만 바꾸는 제안은 중복이라 목록에서 뺀다.
+    if (validSpan(text, err) && String(err.wrong).replace(/\s+/g, '') === String(err.right).replace(/\s+/g, '') && quick.some(q => !q.protected && overlaps(q, err))) continue;
     if (quick.some(q => !q.protected && overlaps(q, err))) { items.push({ ...base, status: 'review', note: NOTE.conflict }); continue; }
     const v = verify[err.id];
     if (!v) { items.push(waiting ? { ...base, status: 'checking', note: NOTE.checking } : { ...base, status: 'review', note: NOTE.unverified }); continue; }

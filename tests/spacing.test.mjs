@@ -142,3 +142,18 @@ test('정상 문장 오탐 0 (띄어쓰기 일반 규칙 포함)', () => {
 test('재검사: 고친 글에서는 더 이상 걸리지 않는다', () => {
   for (const s of ['백량금 이라도 좋다', '안녕  하세요', '쿠르릉 에서는   안녕  하세요 까지']) assert.deepEqual(findQuickErrors(fix(s)), [], s);
 });
+test('AI가 같은 곳의 띄어쓰기만 다르게 제안하면 목록에서 뺀다 (공백 한 칸 규칙이 우선)', () => {
+  const text = '안녕  하세요. 학교 에서는   공부한다.';
+  const mk = (id, w, r) => ({ id, wrong: w, right: r, start: text.indexOf(w), end: text.indexOf(w) + w.length, explain: 'x' });
+  const ai = { originalText: text, errors: [mk('a1', '안녕  하세요', '안녕하세요'), mk('a2', '학교 에서는', '학교에서는'), mk('a3', '에서는   공부한다', '에서는 공부한다')] };
+  const items = buildFixItems({ text, ai, stage: 'done' });
+  assert.ok(items.every(i => i.source === 'quick'), JSON.stringify(items.map(i => [i.source, i.wrong])));
+  assert.equal(applyFixAll(text, items).text, '안녕 하세요. 학교에서는 공부한다.');
+});
+
+test('AI가 띄어쓰기 말고 다른 것을 제안하면 겹쳐도 확인 필요로 남긴다', () => {
+  const text = '백량금 이라도 좋다';
+  const ai = { originalText: text, errors: [{ id: 'a9', wrong: '백량금 이라도 좋다', right: '백량금이 좋다', start: 0, end: 10, explain: 'x' }] };
+  const items = buildFixItems({ text, ai, stage: 'done' });
+  assert.deepEqual(items.map(i => [i.source, i.status]), [['ai', 'review'], ['quick', 'apply']]);
+});
