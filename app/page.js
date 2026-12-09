@@ -10,6 +10,9 @@ import { BUSY_STAGES, buildFixItems, applyFixAll, highlightSegments, countByStat
 import './components/home-features.css';
 import './components/polish.css';
 import './components/fix-flow.css';
+import './components/photo.css';
+import { mergeTranscription } from './lib/ocr.mjs';
+import { shrinkPhoto, isHeicLike, PHOTO_DECODE_MESSAGE } from './lib/photoClient.mjs';
 
 function friendlyError(e) {
   const m = String(e?.message || e || '');
@@ -66,8 +69,18 @@ export default function Home() {
   const templatePromptRef = useRef(null);
   const checkFeatureRef = useRef(null);
   const copySequenceRef = useRef(0);
+  const [photoUrl, setPhotoUrl] = useState('');       // 사진 썸네일 (이 기기 안에서만 쓰는 임시 주소)
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNotes, setPhotoNotes] = useState([]);   // 사진으로 읽은 글에 대한 안내 문장들
+  const photoUrlRef = useRef('');
+  const photoRunRef = useRef(0);
+  const photoControllerRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
+  const textRef = useRef('');
+  textRef.current = text;
 
-  useEffect(() => () => { verifyRunRef.current++; requestControllerRef.current?.abort(); expressionRunRef.current++; expressionControllerRef.current?.abort(); }, []);
+  useEffect(() => () => { verifyRunRef.current++; requestControllerRef.current?.abort(); expressionRunRef.current++; expressionControllerRef.current?.abort(); photoRunRef.current++; photoControllerRef.current?.abort(); if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current); }, []);
 
   useEffect(() => {
     if (pendingTemplate !== null) {
@@ -216,7 +229,59 @@ export default function Home() {
   async function checkSpelling() { await checkSpellingDirect(); }
   async function searchDict() { await searchDictDirect(); }
 
+  // 사진 읽기를 멈추고 썸네일을 지웁니다. (입력창의 글은 그대로 둡니다.)
+  function clearPhoto() {
+    photoRunRef.current++; photoControllerRef.current?.abort();
+    if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+    photoUrlRef.current = ''; setPhotoUrl(''); setPhotoBusy(false);
+  }
+
+  function photoErrorText(e) {
+    if (e?.code === 'decode') return PHOTO_DECODE_MESSAGE;
+    if (e?.code === 'too-large') return '사진이 너무 커서 줄이지 못했어요. 다른 사진으로 다시 해 보세요.';
+    if (e?.ocr) return e.message;
+    return friendlyError(e);
+  }
+
+  // 사진 1장 → 기기에서 줄이기 → 글자 읽기(AI 1회) → 입력창에 반영 → 기존 맞춤법 검사 자동 실행
+  async function readPhoto(file) {
+    if (!file || aiBusy || photoBusy) return;
+    setErrorMsg(null); setPhotoNotes([]);
+    if ((file.type && !/^image\//i.test(file.type)) || (!file.type && !isHeicLike(file) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name || ''))) { setErrorMsg({text:'사진 파일만 고를 수 있어요.'}); return; }
+    const run = ++photoRunRef.current;
+    const controller = new AbortController(); photoControllerRef.current = controller;
+    setPhotoBusy(true);
+    try {
+      const shot = await shrinkPhoto(file);
+      if (photoRunRef.current !== run) return;
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+      photoUrlRef.current = URL.createObjectURL(shot.blob); setPhotoUrl(photoUrlRef.current);
+      const res = await fetch('/api/ocr', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mediaType:'image/jpeg', data:shot.base64}), signal:controller.signal});
+      const data = await res.json().catch(() => ({}));
+      if (photoRunRef.current !== run) return;
+      if (!res.ok) throw Object.assign(new Error(data.error || '사진을 읽지 못했어요. 다시 해 보세요.'), {ocr:true});
+      if (data.empty || !String(data.text || '').trim()) { setErrorMsg({text:'사진에서 글자를 찾지 못했어요. 글자가 크고 또렷하게 나오도록 다시 찍어 주세요.'}); return; }
+      const merged = mergeTranscription(textRef.current, data.text);
+      const notes = [];
+      if (data.uncertain) notes.push('사진이 흐리면 글자를 잘못 읽을 수 있어요, 아래 글을 확인하세요.');
+      if (merged.notice === 'photo-long' || data.truncated) notes.push('사진 속 글이 길어서 앞부분(최대 2,000자)만 가져왔어요.');
+      if (merged.notice === 'input-full') notes.push('입력창은 2,000자까지라 사진 속 글을 일부만 붙였어요.');
+      setPhotoNotes(notes);
+      setMode('check'); setDictResult(null); setText(merged.text);
+      checkSpellingDirect(merged.text);
+    } catch (e) {
+      if (photoRunRef.current === run && e?.name !== 'AbortError') setErrorMsg({text:photoErrorText(e)});
+    } finally { if (photoRunRef.current === run) setPhotoBusy(false); }
+  }
+
+  function onPhotoInput(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // 같은 사진을 다시 골라도 동작하게
+    readPhoto(file);
+  }
+
   function clearAll() {
+    clearPhoto(); setPhotoNotes([]);
     requestControllerRef.current?.abort(); setLoading(false); setProgress('');
     verifyRunRef.current++; resetReview();
     setText(''); setDictResult(null); setErrorMsg(null);
@@ -466,6 +531,14 @@ export default function Home() {
             <h2>{reviewing ? '검사한 글' : mode === 'check' ? '글을 입력해 주세요' : '단어를 입력해 주세요'}</h2>
             <button className="btn-clear-head" onClick={clearAll}>지우기</button>
           </div>
+          {photoBusy && <p className="photo-status" role="status"><span>사진 속 글을 읽는 중이에요…</span><button type="button" onClick={clearPhoto}>취소</button></p>}
+          {photoUrl && mode === 'check' && <div className="photo-thumb-row">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="photo-thumb" src={photoUrl} alt="고른 사진 (작게 보기)" />
+            <span className="photo-thumb-label">사진에서 읽은 글이에요</span>
+            <button type="button" className="photo-clear" onClick={clearPhoto}>사진 지우기</button>
+          </div>}
+          {photoNotes.length > 0 && mode === 'check' && <div className="photo-notes" role="status">{photoNotes.map((n, i) => <p key={i}>{n}</p>)}</div>}
           {reviewing ? (
             <div className="hl-box" aria-label="검사한 글 (틀린 곳은 붉은 글자)" lang="ko">
               {segments.map((seg, i) => seg.id ? <span key={i} data-kind={seg.kind} className={seg.status === 'apply' ? 'hl-bad' : 'hl-skip'}>{seg.text}</span> : <span key={i}>{seg.text}</span>)}
@@ -491,6 +564,15 @@ export default function Home() {
               <span>{isRecording ? '중지' : '말하기 시작'}</span>
             </button>
             {isRecording && <span className="rec-status show">● 녹음 중...</span>}
+          </div>}
+          {!reviewing && mode === 'check' && <div className="photo-row">
+            <div className="photo-btns">
+              <button type="button" className="photo-btn" onClick={() => cameraInputRef.current?.click()} disabled={aiBusy || photoBusy}>📷 사진 찍기</button>
+              <button type="button" className="photo-btn" onClick={() => galleryInputRef.current?.click()} disabled={aiBusy || photoBusy}>🖼️ 사진 고르기</button>
+            </div>
+            <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden aria-label="사진 찍기 파일 선택" onChange={onPhotoInput} />
+            <input ref={galleryInputRef} type="file" accept="image/*" hidden aria-label="사진 고르기 파일 선택" onChange={onPhotoInput} />
+            <p className="photo-hint">사진 속 글은 AI(Anthropic)에 전송되어 글자로 읽힙니다.</p>
           </div>}
           {!reviewing && <p style={{ margin: '12px 0', padding: '12px 14px', border: '1px solid #a56b35', borderRadius: 8, background: '#fff8e8', color: '#55300f', lineHeight: 1.6 }}>
             입력한 글은 외부 AI 서비스로 전송됩니다. 개인정보·민감정보는 입력하지 마세요.
