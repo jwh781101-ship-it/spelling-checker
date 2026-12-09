@@ -22,7 +22,7 @@
 .input-split { display: flex; align-items: stretch; gap: 10px; padding: 16px 20px 12px; }
 .input-split .ta-wrap { flex: 1 1 0; min-width: 0; padding: 0; }
 .action-col { flex: 0 0 clamp(72px, 24vw, 92px); width: clamp(72px, 24vw, 92px); min-width: 0; }
-.action-stick { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 8px; height: 140px; }
+.action-stick { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 140px; max-height: calc(100vh - 16px); }
 .input-split .action-btn { flex: 1 1 0; min-width: 0; min-height: 0; width: 100%; padding: 4px 2px; border-radius: 12px; font-size: 1rem; font-weight: 700; letter-spacing: 0; white-space: nowrap; word-break: keep-all; }
 @media (max-width: 480px) {
   .input-split { padding: 14px 14px 10px; gap: 8px; }
