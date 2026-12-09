@@ -174,3 +174,16 @@ test('개인정보처리방침에 사진 처리와 저장 안 함 문장이 있�
   const p = read('app/privacy/page.js');
   assert.match(p, /사진으로 검사/); assert.match(p, /사진은 이 서비스의 서버에 저장하지 않으며/); assert.match(p, /서버 기록에도 남기지 않습니다/);
 });
+
+test('입력창 오른쪽 고정 열에 검사·사전 버튼이 있고, 사진 버튼은 입력창 위에 있다', () => {
+  const page = read('app/page.js');
+  assert.match(page, /className="input-split"/);
+  assert.match(page, /className="action-col"/);
+  assert.match(page, /aria-label="맞춤법 검사"[\s\S]{0,160}>검사<\/button>/);
+  assert.match(page, /aria-label="사전 찾기"[\s\S]{0,160}>사전<\/button>/);
+  assert.ok(page.indexOf('className="photo-row"') < page.indexOf('className="input-split"'));
+  assert.ok(!/>맞춤법 검사<\/button>/.test(page) && !/>사전 찾기<\/button>/.test(page));
+  const css = read('app/components/photo.css');
+  assert.match(css, /\.action-col \{[^}]*clamp\(72px, 24vw, 92px\)/);
+  assert.match(css, /\.action-stick \{[^}]*position: sticky/);
+});
