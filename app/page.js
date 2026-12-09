@@ -525,7 +525,7 @@ export default function Home() {
         </section>}
         <div hidden={showTemplates || showExpressionSearch}>
         {/* 입력 카드: 검사 전에는 입력창, 검사 후에는 틀린 곳이 붉게 표시된 글 */}
-        <div className="card">
+        <div className="card input-card">
           <div className="card-head">
             <span className="icon">📝</span>
             <h2>{reviewing ? '검사한 글' : mode === 'check' ? '글을 입력해 주세요' : '단어를 입력해 주세요'}</h2>
@@ -538,12 +538,22 @@ export default function Home() {
             <span className="photo-thumb-label">사진에서 읽은 글이에요</span>
             <button type="button" className="photo-clear" onClick={clearPhoto}>사진 지우기</button>
           </div>}
+          {!reviewing && mode === 'check' && <div className="photo-row">
+            <div className="photo-btns">
+              <button type="button" className="photo-btn" onClick={() => cameraInputRef.current?.click()} disabled={aiBusy || photoBusy}>📷 사진 찍기</button>
+              <button type="button" className="photo-btn" onClick={() => galleryInputRef.current?.click()} disabled={aiBusy || photoBusy}>🖼️ 사진 고르기</button>
+            </div>
+            <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden aria-label="사진 찍기 파일 선택" onChange={onPhotoInput} />
+            <input ref={galleryInputRef} type="file" accept="image/*" hidden aria-label="사진 고르기 파일 선택" onChange={onPhotoInput} />
+            <p className="photo-hint">사진 속 글은 AI(Anthropic)에 전송되어 글자로 읽힙니다.</p>
+          </div>}
           {photoNotes.length > 0 && mode === 'check' && <div className="photo-notes" role="status">{photoNotes.map((n, i) => <p key={i}>{n}</p>)}</div>}
           {reviewing ? (
             <div className="hl-box" aria-label="검사한 글 (틀린 곳은 붉은 글자)" lang="ko">
               {segments.map((seg, i) => seg.id ? <span key={i} data-kind={seg.kind} className={seg.status === 'apply' ? 'hl-bad' : 'hl-skip'}>{seg.text}</span> : <span key={i}>{seg.text}</span>)}
             </div>
           ) : (
+            <div className="input-split">
             <div className="ta-wrap">
               <textarea
                 ref={inputRef}
@@ -556,6 +566,24 @@ export default function Home() {
                 maxLength={2000}
               />
             </div>
+            {/* 입력창 오른쪽 고정 열: 키보드가 올라와도 바로 누를 수 있게 두 버튼을 세로로 둡니다. */}
+            <div className="action-col">
+              <div className="action-stick">
+                <button
+                  className={`btn-mode action-btn${mode === 'check' ? ' active' : ''}`}
+                  aria-label="맞춤법 검사"
+                  onClick={() => { setMode('check'); checkSpellingDirect(); }}
+                  disabled={aiBusy}
+                >검사</button>
+                <button
+                  className={`btn-mode action-btn${mode === 'dict' ? ' active' : ''}`}
+                  aria-label="사전 찾기"
+                  onClick={() => searchDictDirect()}
+                  disabled={aiBusy}
+                >사전</button>
+              </div>
+            </div>
+            </div>
           )}
           {!reviewing && <div className="voice-row">
             <span className="voice-label">🎙️ 음성 입력:</span>
@@ -565,31 +593,11 @@ export default function Home() {
             </button>
             {isRecording && <span className="rec-status show">● 녹음 중...</span>}
           </div>}
-          {!reviewing && mode === 'check' && <div className="photo-row">
-            <div className="photo-btns">
-              <button type="button" className="photo-btn" onClick={() => cameraInputRef.current?.click()} disabled={aiBusy || photoBusy}>📷 사진 찍기</button>
-              <button type="button" className="photo-btn" onClick={() => galleryInputRef.current?.click()} disabled={aiBusy || photoBusy}>🖼️ 사진 고르기</button>
-            </div>
-            <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden aria-label="사진 찍기 파일 선택" onChange={onPhotoInput} />
-            <input ref={galleryInputRef} type="file" accept="image/*" hidden aria-label="사진 고르기 파일 선택" onChange={onPhotoInput} />
-            <p className="photo-hint">사진 속 글은 AI(Anthropic)에 전송되어 글자로 읽힙니다.</p>
-          </div>}
           {!reviewing && <p style={{ margin: '12px 0', padding: '12px 14px', border: '1px solid #a56b35', borderRadius: 8, background: '#fff8e8', color: '#55300f', lineHeight: 1.6 }}>
             입력한 글은 외부 AI 서비스로 전송됩니다. 개인정보·민감정보는 입력하지 마세요.
           </p>}
-          {reviewing ? <div className="btn-row">
+          {reviewing && <div className="btn-row">
             <button className="btn-mode" onClick={stopReview}>글 고치기</button>
-          </div> : <div className="btn-row">
-            <button
-              className={`btn-mode${mode === 'check' ? ' active' : ''}`}
-              onClick={() => { setMode('check'); checkSpellingDirect(); }}
-              disabled={aiBusy}
-            >맞춤법 검사</button>
-            <button
-              className={`btn-mode${mode === 'dict' ? ' active' : ''}`}
-              onClick={() => searchDictDirect()}
-              disabled={aiBusy}
-            >사전 찾기</button>
           </div>}
         </div>
 
