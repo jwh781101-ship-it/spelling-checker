@@ -1,0 +1,29 @@
+/* 사진으로 검사: 버튼은 한 줄 라벨, 좁거나 글자가 크면 줄 단위로 내려가서 잘리지 않게 합니다. */
+.photo-row { padding: 12px 20px; border-bottom: 1.5px dashed var(--border); background: #f5ede0; }
+.photo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-btn { flex: 1 1 auto; min-width: 0; max-width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--accent-light); background: #fff; color: var(--accent); font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap; word-break: keep-all; }
+.photo-btn:disabled { opacity: 0.5; cursor: default; }
+.photo-hint { margin: 8px 0 0; font-size: 0.85rem; line-height: 1.55; color: var(--ink-light); word-break: keep-all; overflow-wrap: anywhere; }
+.photo-thumb-row { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1.5px dashed var(--border); background: #fffaf2; }
+.photo-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--border); flex: none; background: #fff; }
+.photo-thumb-label { flex: 1 1 auto; min-width: 0; font-size: 0.85rem; color: var(--ink-light); word-break: keep-all; overflow-wrap: anywhere; }
+.photo-clear { flex: none; margin-left: auto; padding: 8px 12px; border-radius: 20px; border: 1.5px solid var(--border); background: #fff; color: var(--ink-light); font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.photo-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; padding: 10px 20px; background: #eef3fb; border-bottom: 1.5px solid #9db6e0; color: #1f3d73; font-size: 0.9rem; font-weight: 600; line-height: 1.5; }
+.photo-status button { padding: 6px 12px; border-radius: 16px; border: 1.5px solid #9db6e0; background: #fff; color: #1f3d73; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.photo-notes { padding: 10px 20px; background: #fff8e8; border-bottom: 1.5px solid #e0b878; color: #55300f; font-size: 0.9rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.photo-notes p { margin: 0; }
+.photo-notes p + p { margin-top: 4px; }
+@media (max-width: 480px) {
+  .photo-row, .photo-thumb-row, .photo-status, .photo-notes { padding-left: 14px; padding-right: 14px; }
+}
+
+/* 입력창 오른쪽 고정 열: 검사·사전 버튼을 세로로 둡니다. 글자 크기가 커도 열 폭은 72~92px로 유지합니다. */
+.input-card { overflow: clip; }
+.input-split { display: flex; align-items: stretch; gap: 10px; padding: 16px 20px 12px; }
+.input-split .ta-wrap { flex: 1 1 0; min-width: 0; padding: 0; }
+.action-col { flex: 0 0 clamp(72px, 24vw, 92px); width: clamp(72px, 24vw, 92px); min-width: 0; }
+.action-stick { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 8px; height: 140px; }
+.input-split .action-btn { flex: 1 1 0; min-width: 0; min-height: 0; width: 100%; padding: 4px 2px; border-radius: 12px; font-size: 1rem; font-weight: 700; letter-spacing: 0; white-space: nowrap; word-break: keep-all; }
+@media (max-width: 480px) {
+  .input-split { padding: 14px 14px 10px; gap: 8px; }
+}
