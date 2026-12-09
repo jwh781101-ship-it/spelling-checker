@@ -74,18 +74,18 @@ test('라우트: IP당 분당 10회를 넘으면 429', async () => withKey(async
   assert.equal(other.status, 200);
 }));
 
-test('라우트: 가장 저렴한 모델에 사진 1장과 전사 지시만 보내고, 응답에 전사문·불확실 표시를 담는다', async () => withKey(async () => {
+test('라우트: 시험으로 고른 모델에 사진 1장과 전사 지시만 보내고, 응답에 전사문·불확실 표시를 담는다', async () => withKey(async () => {
   let sent; globalThis.fetch = async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return claude('<uncertain>true</uncertain>\n<text>\n오랫만에 만나서 반갑습니다.\n몇일 동안 설겆이를 했어요.\n</text>'); };
   const res = await route(req({ mediaType: 'image/png', data: PNG }));
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { text: '오랫만에 만나서 반갑습니다.\n몇일 동안 설겆이를 했어요.', uncertain: true, truncated: false, empty: false });
   assert.equal(sent.url, 'https://api.anthropic.com/v1/messages');
-  assert.equal(sent.body.model, 'claude-haiku-4-5-20251001');
+  assert.equal(sent.body.model, 'claude-sonnet-4-6');
   assert.ok(sent.body.max_tokens <= 3200 && sent.body.max_tokens >= 2000);
   const parts = sent.body.messages[0].content;
   assert.equal(parts.filter(p => p.type === 'image').length, 1);
   assert.deepEqual(parts[0].source, { type: 'base64', media_type: 'image/png', data: PNG });
-  for (const phrase of ['고치지 말고 그대로', '교정, 요약, 번역', '줄바꿈', 'uncertain', '비워']) assert.ok(sent.body.system.includes(phrase), phrase);
+  for (const phrase of ['고치지 말고 그대로', '교정, 요약, 번역', '줄바꿈', 'uncertain', '비워', '추측해서 읽지 말고']) assert.ok(sent.body.system.includes(phrase), phrase);
 }));
 
 test('라우트: 글이 없으면 empty, 2,000자를 넘으면 앞 2,000자만, 모델 오류는 내용 없이 502', async () => withKey(async () => {
