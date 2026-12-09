@@ -1,5 +1,14 @@
 // 빠른 검사는 확신할 수 있는 독립 어절만 다룬다. 입력 문자열은 변경하지 않는다.
 import { TIPS } from '../data/tips.mjs';
+import { RESEARCH_RULES, ACCEPTED_FORMS } from '../data/researchRules.mjs';
+// '낙말 전체(w)' 규칙이 허용하는 조사: 받침 유무가 같으면 받침에 맞는 조사도, 다르면 받침과 무관한 조사만 허용합니다.
+const NEUTRAL3=['도','만','의','에','에서','에게','에게서','한테','께','처럼','까지','부터','보다','씩','마다','마저','조차','뿐','밖에','만큼','하고','으로서','로서','로써','으로써','대로','같은','같이','이라서','이라면'];
+const PART_CONS=['이','은','을','과','으로','이다','입니다','이라는','이라고','이에요','이랑','이나','이든','이라도','이며','이란','이었','이야','이네','이죠'];
+const PART_VOWEL=['가','는','를','와','로','라는','라고','예요','랑','나','든','라도','며','란','였','야','네','죠'];
+function particlesFor(wrong,right) {
+  const sameType=hasBatchim(wrong.at(-1))===hasBatchim(right.at(-1));
+  return sameType?[...NEUTRAL3,...(hasBatchim(right.at(-1))?PART_CONS:PART_VOWEL)]:NEUTRAL3;
+}
 const BASE_RULES = ([
   { wrong: "몇일", right: "며칠", reason: "날짜나 기간을 물을 때는 '며칠'로 적습니다." },
   { wrong: "오랫만", right: "오랜만", reason: "표준 표기는 '오랜만'입니다." },
@@ -64,7 +73,7 @@ const COMMON = [
   ['눈에 띠','눈에 띄','눈에 띄다','s'],['암닭','암탉','암탉','si'],['날갯쭉지','날갯죽지','날갯죽지','si'],['십시요','십시오','-십시오','si'],
   ['헬쑥','핼쑥','핼쑥하다','si'],['핼쓱','핼쑥','핼쑥하다','si'],['납짝','납작','납작하다','si'],['개구장이','개구쟁이','개구쟁이','si'],['귀뜸','귀띔','귀띔','si'],
   ['내노라','내로라','내로라하다','si'],['뇌졸증','뇌졸중','뇌졸중','si'],['어짜피','어차피','어차피','si'],['유도심문','유도신문','유도신문','si'],
-  ['흐리멍텅','흐리멍덩','흐리멍덩하다','si'],['느즈막','느지막','느지막하다','si'],['제작년','재작년','재작년','si'],['요세','요새','요새','s'],['멋적','멋쩍','멋쩍다','si'],
+  ['흐리멍텅','흐리멍덩','흐리멍덩하다','si'],['느즈막','느지막','느지막하다','si'],['제작년','재작년','재작년','si'],['요세','요새','요새',''],['멋적','멋쩍','멋쩍다','si'],
   ['산봉오리','산봉우리','산봉우리','si'],['어따 대고','얻다 대고','얻다 대고','s'],['염두해','염두에','염두에 두다','si'],['겨땀','곁땀','곁땀','si'],
   ['그리고 나서','그러고 나서','그러고 나서',''],
   ['되서','돼서','돼서','si'],
@@ -122,10 +131,7 @@ const MORE = [
 ].map(([wrong,right,base,flags])=>{
   const rule={wrong,right,reason:"표준 표기는 '"+base+"'입니다.",stem:flags.includes('s'),inside:flags.includes('i'),space:flags.includes('p')};
   if(flags.includes('w')){
-    // 받침 유무가 같으면 받침에 맞는 조사도 허용하고, 다르면 받침과 무관한 조사만 허용합니다.
-    const sameType=hasBatchim(wrong.at(-1))===hasBatchim(right.at(-1));
-    const NEUTRAL=['도','만','의','에','에서','처럼','까지','부터','보다'];
-    rule.particles=sameType?[...NEUTRAL,...(hasBatchim(right.at(-1))?['이','은','을','과','으로','이다','입니다','이라는','이라고']:['가','는','를','와','로','라는','라고'])]:NEUTRAL;
+    rule.particles=particlesFor(wrong,right);
   }
   return rule;
 });
@@ -148,9 +154,7 @@ const MORE2 = [
 ].map(([wrong,right,base,flags])=>{
   const rule={wrong,right,reason:flags.includes('w')||!/ /.test(right)?"표준 표기는 '"+base+"'입니다.":"'"+base+"'처럼 띄어 씁니다.",stem:flags.includes('s'),inside:flags.includes('i'),space:false};
   if(flags.includes('w')){
-    const sameType=hasBatchim(wrong.at(-1))===hasBatchim(right.at(-1));
-    const NEUTRAL=['도','만','의','에','에서','처럼','까지','부터','보다','씩'];
-    rule.particles=sameType?[...NEUTRAL,...(hasBatchim(right.at(-1))?['이','은','을','과','으로','이다','입니다','이라는','이라고']:['가','는','를','와','로','라는','라고'])]:NEUTRAL;
+    rule.particles=particlesFor(wrong,right);
   }
   return rule;
 });
@@ -163,14 +167,9 @@ const SPECIAL = [
 ];
 
 // ── 2026-12 확장: 오늘의 팁에 나온 틀린 표기, 외래어 표기, -률/-율 ──
-const NEUTRAL3=['도','만','의','에','에서','처럼','까지','부터','보다','씩','으로서','로서','로써','으로써'];
 function mkRule(wrong,right,reason,flags='',extra={}){
-  const rule={wrong,right,reason,stem:flags.includes('s'),inside:flags.includes('i'),space:flags.includes('p'),...extra};
-  if(flags.includes('w')){
-    const sameType=hasBatchim(wrong.at(-1))===hasBatchim(right.at(-1));
-    const same=hasBatchim(right.at(-1))?['이','은','을','과','으로','이다','입니다','이라는','이라고','이에요']:['가','는','를','와','로','라는','라고','예요'];
-    rule.particles=sameType?[...NEUTRAL3,...same]:NEUTRAL3;
-  }
+  const rule={wrong,right,reason,stem:flags.includes('s'),inside:flags.includes('i'),space:flags.includes('p'),verb:flags.includes('v'),...extra};
+  if(flags.includes('w')) rule.particles=particlesFor(wrong,right);
   return rule;
 }
 const stdReason=(right)=>"표준 표기는 '"+right+"'입니다.";
@@ -179,7 +178,7 @@ const loanReason=(right)=>"외래어 표기법에 따라 '"+right+"'로 적습�
 // 오늘의 팁(app/data/tips.mjs)에 실린 틀린 표기 중 기존 규칙이 놓치던 것. 뜻이 둘 이상일 수 있는 것은 안내 문구를 따로 둡니다.
 const TIPS_MANUAL = [
   ['어떻해','어떡해',"'어떻게 해'가 줄어든 말은 '어떡해'입니다.",'si'],
-  ['일부로','일부러',"마음먹고 하는 것을 뜻할 때는 '일부러'입니다. (전체의 한 부분을 뜻하는 '일부로'는 따로 있어요.)",'w'],
+  ['일부로','일부러',"마음먹고 하는 것을 뜻할 때는 '일부러'입니다. (전체의 한 부분을 뜻하는 '일부로'는 따로 있어요.)",'w',{notAfter:['의 ','의'],notBefore:['서','써','편입','포함','구성','취급','분류','간주','삼','통치','쓰','사용','들어','넣']}],
   ['목메이','목메',stdReason('목메다'),'si'],
   ['놀래키','놀래',"'놀라게 하다'는 '놀래다'입니다. ('놀래키다'는 표준어가 아니에요.)",'si'],['놀래켜','놀래',"'놀라게 하다'는 '놀래다'입니다. ('놀래키다'는 표준어가 아니에요.)",'si'],['놀래켰','놀랬',"'놀라게 하다'는 '놀래다'입니다. ('놀래키다'는 표준어가 아니에요.)",'si'],
   ['가르키','가리키',"'가르키다'는 없는 말이에요. 손가락 등으로 방향을 짚으면 '가리키다', 지식을 알려 주면 '가르치다'입니다.",'si'],['가르켜','가리켜',"'가르키다'는 없는 말이에요. 방향을 짚으면 '가리켜', 지식을 알려 주면 '가르쳐'입니다.",'si'],['가르켰','가리켰',"'가르키다'는 없는 말이에요. 방향을 짚었으면 '가리켰', 지식을 알려 줬으면 '가르쳤'입니다.",'si'],
@@ -212,21 +211,23 @@ const RATE_PAIRS = ['성공율>성공률','출석율>출석률','합격율>합�
 const RATE_RULES = RATE_PAIRS.map(p=>{const [w,r]=p.split('>');return mkRule(w,r,"모음이나 'ㄴ' 받침 뒤에는 '율', 그 밖의 받침 뒤에는 '률'을 씁니다. 표준 표기는 '"+r+"'입니다.",'w');});
 
 // 외래어 표기법(국립국어원) 기준으로 표기가 하나로 정해진 것만 넣었습니다. 형식: 틀린표기>바른표기[:플래그] (기본 w=낱말 전체, i=앞말 허용, s=뒤 어미 허용)
-const LOAN_PAIRS = ('초코렛>초콜릿 컨셉트>콘셉트 쥬얼리>주얼리 쥬니어>주니어 쥬라기>쥐라기 악세서리>액세서리 후라이>프라이:si 후라이드>프라이드:si 까페>카페 라떼>라테 카페라떼>카페라테 바이타민>비타민 '
-+'컨텐츠>콘텐츠 콘테이너>컨테이너 컨서트>콘서트 콘트롤>컨트롤 컨텍스트>콘텍스트 컨퍼런스>콘퍼런스 컨테스트>콘테스트 컨크리트>콘크리트 콘베이어>컨베이어 캡쳐>캡처:si 카달로그>카탈로그 캐비넷>캐비닛 미니어쳐>미니어처 렌탈>렌털:si 렌트카>렌터카 '
+const LOAN_PAIRS = ('초코렛>초콜릿 쵸코렛>초콜릿 컨셉트>콘셉트 쥬얼리>주얼리 쥬니어>주니어 쥬라기>쥐라기 악세서리>액세서리 후라이>프라이:si 후라이드>프라이드:si 까페>카페 라떼>라테 카페라떼>카페라테 바이타민>비타민 '
++'컨텐츠>콘텐츠 콘테이너>컨테이너 컨서트>콘서트 콘트롤>컨트롤 컨텍스트>콘텍스트 컨테스트>콘테스트 컨크리트>콘크리트 콘베이어>컨베이어 캡쳐>캡처:si 카달로그>카탈로그 캐비넷>캐비닛 미니어쳐>미니어처 렌탈>렌털:si 렌트카>렌터카 '
 +'텔레비젼>텔레비전 탈렌트>탤런트 타올>타월 티샤츠>티셔츠 샤쓰>셔츠:wi 패널티>페널티 플래쉬>플래시:si 프레쉬>프레시:si 브러쉬>브러시:si 브로셔>브로슈어 비스켓>비스킷 샹데리아>샹들리에 알미늄>알루미늄 알러지>알레르기:si '
 +'엘레베이터>엘리베이터 에스칼레이터>에스컬레이터 앰블란스>앰뷸런스 앰블런스>앰뷸런스 앰뷸란스>앰뷸런스 유모어>유머 자켓>재킷 잠바>점퍼 째즈>재즈 메니큐어>매니큐어 메뉴얼>매뉴얼 맛사지>마사지:si 모짜렐라>모차렐라 쉬폰>시폰 '
-+'프렌차이즈>프랜차이즈 핫케익>핫케이크 팬케익>팬케이크 스폰지>스펀지 스프>수프 수퍼마켓>슈퍼마켓 수퍼>슈퍼 싸이렌>사이렌 싸이트>사이트:si 싸이즈>사이즈:si 싸이클>사이클:si 싸인>사인:si 써클>서클 스넥>스낵 '
++'프렌차이즈>프랜차이즈 핫케익>핫케이크 팬케익>팬케이크 스폰지>스펀지 스프>수프 수퍼마켓>슈퍼마켓 수퍼>슈퍼 싸이렌>사이렌 싸이트>사이트:si 싸이즈>사이즈:si 싸이클>사이클:si 싸인>사인 써클>서클 스넥>스낵 '
 +'시츄에이션>시추에이션 아이쉐도우>아이섀도 아답터>어댑터 오랜지>오렌지 인스탄트>인스턴트:si 카셋트>카세트 카운셀러>카운슬러 캐랙터>캐릭터 캠패인>캠페인 컷트>커트:si 컬럼>칼럼 프로포즈>프러포즈:si 프리젠테이션>프레젠테이션 화일>파일:si '
 +'발렌타인데이>밸런타인데이:si 베드민턴>배드민턴 바리케이트>바리케이드 샴프>샴푸 삼푸>샴푸 썬글라스>선글라스 썬크림>선크림 심볼>심벌 전자렌지>전자레인지 가스렌지>가스레인지 인터네셔널>인터내셔널 내셔날>내셔널 '
 +'디지탈>디지털:si 캐피탈>캐피털:si 터미날>터미널 오리지날>오리지널 센티멘탈>센티멘털 캐쥬얼>캐주얼 비쥬얼>비주얼 컨츄리>컨트리 콜렉션>컬렉션 콜렉터>컬렉터 빠다>버터 삐에로>피에로 쎄트>세트 쏘파>소파 쏘스>소스 '
-+'테입>테이프 테잎>테이프 골덴>코르덴 츄러스>추러스 컨닝>커닝:si 악센트>액센트 인디안>인디언 라이타>라이터 런닝>러닝:si 린넨>리넨 마후라>머플러 머스타드>머스터드 멜랑꼴리>멜랑콜리 미스테리>미스터리 바게뜨>바게트 '
++'테입>테이프 테잎>테이프 골덴>코르덴 츄러스>추로스 추러스>추로스 컨닝>커닝:si 인디안>인디언 라이타>라이터 런닝>러닝:si 린넨>리넨 마후라>머플러 머스타드>머스터드 멜랑꼴리>멜랑콜리 미스테리>미스터리 바게뜨>바게트 '
 +'버젼>버전:si 벤쳐>벤처:si 샌달>샌들 세레모니>세리머니:si 스킨쉽>스킨십 썸머>서머 써브>서브:si 썬탠>선탠 어플리케이션>애플리케이션 에이프론>에이프런 엑스프레소>에스프레소 엠블렘>엠블럼 잉글리쉬>잉글리시 '
 +'캐쉬>캐시:si 크랙커>크래커 헐리우드>할리우드 휴즈>퓨즈 아이슬랜드>아이슬란드 네델란드>네덜란드 싱가폴>싱가포르 샌디에고>샌디에이고 라스베가스>라스베이거스 워싱톤>워싱턴 '
 +'모짜르트>모차르트 바하>바흐 뉴튼>뉴턴 고호>고흐 세익스피어>셰익스피어 나폴레온>나폴레옹 아인스타인>아인슈타인 쥴리엣>줄리엣 인턴쉽>인턴십 챔피언쉽>챔피언십 스폰서쉽>스폰서십 쉐어>셰어:si 쉘터>셸터 쉐도우>섀도 쉬프트>시프트:si').split(/ (?=[^ >]+>)/);
 const LOAN_RULES = [...LOAN_PAIRS.map(p=>{const [pair,flags='w']=p.split(':');const [w,r]=pair.split('>');return mkRule(w,r,loanReason(r),flags);}),mkRule('카페 라떼','카페 라테',loanReason('카페 라테'),'w')];
 
-const STATIC_RULES = [...BASE_RULES, ...COMMON, ...MORE, ...MORE2, ...SPECIAL, ...TIPS_MANUAL, ...RATE_RULES, ...LOAN_RULES];
+// 인터넷에 올라온 틀린 맞춤법 자료를 조사해 예문 왕복·말뭉치 오탐 검사를 통과한 규칙 (app/data/researchRules.mjs). 형식: [틀린, 바른, 플래그, 설명, 예문_틀린, 예문_바른]
+const RESEARCH = RESEARCH_RULES.map(([w,r,f,reason,,,extra])=>mkRule(w,r,reason,f,{research:true,...(extra||{})}));
+const STATIC_RULES = [...BASE_RULES, ...COMMON, ...MORE, ...MORE2, ...SPECIAL, ...TIPS_MANUAL, ...RATE_RULES, ...LOAN_RULES, ...RESEARCH];
 
 // 오늘의 팁 데이터에서 '틀린 표현→바른 표현' 쌍을 구조적으로 뽑아, 위 규칙이 놓치는 팁만 자동 규칙으로 보탭니다.
 // 팁을 새로 추가해도 규칙이 자동으로 따라오고, tests/tipCoverage.test.mjs가 모든 팁 검출을 확인합니다.
@@ -319,8 +320,8 @@ function hasParticle(text,end,rule) {
   return (rule.particles||particles[rule.wrong]||[]).some(p=>text.startsWith(p,end)&&!wordChar.test(nextCodePoint(text,end+p.length)));
 }
 // 바른 표기의 받침이 달라지면(예: 컨셉이→콘셉트가) 뒤에 붙은 조사도 함께 바꿔 앞뒤가 맞게 합니다.
-const CONS_TO_VOWEL={'이':'가','은':'는','을':'를','과':'와','으로':'로'};
-const VOWEL_TO_CONS={'가':'이','는':'은','를':'을','와':'과','로':'으로'};
+const CONS_TO_VOWEL={'이':'가','은':'는','을':'를','과':'와','으로':'로','이랑':'랑','이나':'나','이든':'든','이라도':'라도','이며':'며','이란':'란','이라는':'라는','이라고':'라고','이었':'였','이야':'야','이네':'네','이죠':'죠'};
+const VOWEL_TO_CONS={'가':'이','는':'은','를':'을','와':'과','로':'으로','랑':'이랑','나':'이나','든':'이든','라도':'이라도','며':'이며','란':'이란','라는':'이라는','라고':'이라고','였':'이었','야':'이야','네':'이네','죠':'이죠'};
 const KEEP_PARTICLES=['이다','입니다','이에요'];
 const endsWithRieul=(s)=>{const c=s.charCodeAt(s.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28===8;};
 function convertParticle(text,end,rule) {
@@ -338,10 +339,27 @@ function convertParticle(text,end,rule) {
   return null;
 }
 // 규칙 목록으로 글을 훑어 겹치지 않는 후보를 반환한다. includeProtected가 true이면 보호 구간(인용문·코드·주소 등)에 걸린 후보도 protected:true로 함께 반환한다.
+// 동사 어간 규칙('가방을 매' 등)이 받을 수 있는 활용 어미. 어미가 없으면 어절 끝이어야 합니다.
+const VERB_ENDINGS=['었습니다','았습니다','었어요','았어요','었다','았다','었고','았고','어서','아서','어요','아요','습니다','세요','으면','더니','다가','어도','아도','는데','은데','다','고','는','지','면','며','서','도','야','려','니','게','어','아','은','을','던','었','았'];
+const FIRST_INDEX=new WeakMap();
+// 규칙의 첫 글자 색인: 글에 없는 글자로 시작하는 규칙은 아예 건너뜁니다.
+function candidateRules(rules,text) {
+  let idx=FIRST_INDEX.get(rules);
+  if(!idx){ idx=new Map(); for(const r of rules){ const c=r.wrong[0]; let l=idx.get(c); if(!l){l=[];idx.set(c,l);} l.push(r); } FIRST_INDEX.set(rules,idx); }
+  const out=[],seen=new Set();
+  for(const ch of text) { if(seen.has(ch)) continue; seen.add(ch); const l=idx.get(ch); if(l) out.push(...l); }
+  return out;
+}
+// 복수 표준어·허용 표기 낱말 안에 완전히 들어 있는 후보는 틀린 것으로 보지 않습니다.
+function acceptedRanges(text) {
+  const out=[];
+  for(const f of ACCEPTED_FORMS) { let i=text.indexOf(f); while(i>=0) { if(!wordChar.test(previousCodePoint(text,i))) out.push([i,i+f.length]); i=text.indexOf(f,i+1); } }
+  return out;
+}
 function scan(rules,text,opts={}) {
   if (typeof text !== 'string' || !text) return [];
   const errors=[],ranges=protectedRanges(text);
-  for (const rule of rules) {
+  for (const rule of candidateRules(rules,text)) {
     let from=0;
     while(from<text.length) {
       const start=text.indexOf(rule.wrong,from); if(start<0) break;
@@ -351,11 +369,16 @@ function scan(rules,text,opts={}) {
       if(!rule.inside && wordChar.test(previousCodePoint(text,start))) continue;
       let conv=null;
       if(rule.space) { if(!/\s/.test(text[end]||'')) continue; }
+      else if(rule.verb) {
+        const e=VERB_ENDINGS.find(x=>text.startsWith(x,end)&&!wordChar.test(nextCodePoint(text,end+x.length)));
+        if(e) conv={p:e,q:e}; else if(wordChar.test(nextCodePoint(text,end))) continue;
+      }
       else if(!rule.stem && wordChar.test(nextCodePoint(text,end)) && !(rule.wrong==='몇일' && isDateEnding(text,end)) && !hasParticle(text,end,rule)) {
         conv=convertParticle(text,end,rule);
         if(!conv) continue;
       }
       if(rule.wrong==='몇일' && /\d(?:\s*일)?\s*$/u.test(text.slice(0,start))) continue;
+      if(rule.notAfter && rule.notAfter.some(w=>text.slice(0,start).endsWith(w))) continue;
       if(rule.notBefore && rule.notBefore.some(w=>text.slice(end).replace(/^\s+/,'').startsWith(w))) continue;
       const found=conv
         ? {wrong:rule.wrong+conv.p,right:rule.right+conv.q,start,end:end+conv.p.length,reason:rule.reason}
@@ -369,9 +392,14 @@ function scan(rules,text,opts={}) {
   errors.sort((a,b)=>a.start-b.start||(b.end-b.start)-(a.end-a.start));
   const kept=[];
   for(const e of errors) { if(kept.length && e.start<kept[kept.length-1].end) continue; kept.push(e); }
-  return kept;
+  if(!kept.length) return kept;
+  const allow=acceptedRanges(text);
+  return allow.length?kept.filter(e=>!allow.some(([a,b])=>e.start>=a&&e.end<=b)):kept;
 }
 export function findQuickErrors(text,opts={}) { return scan(QUICK_RULES,text,opts); }
+// 규칙 묶음 검증용(리서치 규칙 편입 도구와 테스트가 사용)
+export function scanRules(rules,text,opts={}) { return scan(rules,text,opts); }
+export { mkRule };
 // 찾은 후보를 모두 적용한 글을 만든다. 보호 구간 후보는 건너뛴다.
 export function applyQuickErrors(text,errors) {
   let out='',pos=0;
@@ -383,4 +411,4 @@ export function applyQuickErrors(text,errors) {
 }
 export const QUICK_RULES = Object.freeze((()=>{const derived=deriveTipRules(STATIC_RULES);return [...STATIC_RULES,...derived];})().map((rule) => Object.freeze({...rule})));
 // 규칙 묶음별 개수(보고·테스트용)
-export const QUICK_RULE_GROUPS = Object.freeze({total:QUICK_RULES.length,tipsManual:TIPS_MANUAL.length,rates:RATE_RULES.length,loanwords:LOAN_RULES.length,tipDerived:QUICK_RULES.length-STATIC_RULES.length});
+export const QUICK_RULE_GROUPS = Object.freeze({total:QUICK_RULES.length,tipsManual:TIPS_MANUAL.length,rates:RATE_RULES.length,loanwords:LOAN_RULES.length,research:RESEARCH.length,acceptedForms:ACCEPTED_FORMS.length,tipDerived:QUICK_RULES.length-STATIC_RULES.length});
