@@ -1,0 +1,54 @@
+/* 검사 → 전체 수정 흐름: 붉은 표시 글, 틀린 곳 목록, 큰 '전체 수정' 버튼, 교정본, 복사·보내기 */
+.hl-box {
+  padding: 16px 20px 18px; min-height: 120px; max-height: 60vh; overflow: auto;
+  font-family: 'Noto Serif KR', serif; font-size: 1.15rem; line-height: 1.9; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all;
+}
+.hl-bad { color: #c4161c; font-weight: 700; text-decoration: underline wavy #c4161c; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.hl-skip { color: #c4161c; font-weight: 600; text-decoration: underline dashed #c4161c; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+.fix-card .fix-head { padding: 14px 20px; background: #f5ede0; border-bottom: 1.5px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fix-card .fix-head h3 { font-family: 'Noto Serif KR', serif; font-size: 1.1rem; color: var(--warn); margin: 0; }
+.fix-ai { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #1f3d73; font-weight: 600; min-width: 0; flex-wrap: wrap; }
+.fix-ai .check-cancel { white-space: nowrap; }
+.fix-list { padding: 14px 20px 4px; }
+.fix-none { padding: 18px 20px 6px; color: var(--ink-light); line-height: 1.7; }
+.fix-item-skip { background: #faf6ee; border-style: dashed; border-color: var(--border); }
+.fix-tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #fff4d6; color: #7a5200; border: 1px solid #e6c36a; white-space: nowrap; }
+.fix-note { font-size: 0.8rem; color: var(--ink-faint); line-height: 1.55; margin: 2px 0; overflow-wrap: anywhere; word-break: keep-all; }
+.fix-card > .fix-note { padding: 8px 20px 0; }
+.fix-item .err-words { overflow-wrap: anywhere; word-break: keep-all; }
+
+.btn-fixall {
+  display: block; width: calc(100% - 40px); margin: 14px 20px 6px; min-height: 64px; padding: 12px 10px;
+  border: none; border-radius: 14px; background: linear-gradient(135deg, var(--accent), #6b3f20); color: #fff;
+  font-size: clamp(1.15rem, 6vw, 1.45rem); font-weight: 800; letter-spacing: 0.5px; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(107, 61, 24, 0.3);
+}
+.btn-fixall:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+.btn-fixall:focus-visible, .fix-actions button:focus-visible { outline: 3px solid #1f4fa8; outline-offset: 2px; }
+.fix-count { text-align: center; font-size: 0.85rem; color: var(--ink-faint); padding: 0 20px 10px; overflow-wrap: anywhere; word-break: keep-all; }
+
+.fixed-sec { padding: 6px 20px 8px; border-top: 1.5px dashed var(--border); margin-top: 6px; }
+.fixed-sec .sec-label { margin: 10px 0 8px; }
+.fixed-text {
+  display: block; width: 100%; min-height: 8rem; max-height: 55vh; overflow: auto; resize: vertical;
+  padding: 12px 14px; border: 2px solid var(--accent); border-radius: 12px; background: #fffdf7;
+  font-family: 'Noto Serif KR', serif; font-size: 1.1rem; line-height: 1.9; color: var(--ink);
+  overflow-wrap: anywhere; word-break: keep-all;
+}
+.fix-notice { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #eef3fb; border: 1.5px solid #9db6e0; color: #1f3d73; font-size: 0.85rem; line-height: 1.55; font-weight: 600; overflow-wrap: anywhere; word-break: keep-all; }
+
+.fix-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 10px; padding: 12px 20px 18px; border-top: 1.5px solid var(--border); margin-top: 6px; }
+.fix-actions button { width: 100%; min-height: 52px; margin: 0; padding: 10px 8px; border-radius: 12px; white-space: nowrap; word-break: keep-all; font-size: clamp(0.85rem, 5.2vw, 1.05rem); font-weight: 700; cursor: pointer; }
+.btn-undo { border: 2px solid var(--border); background: #fff; color: var(--ink-light); }
+
+@media (max-width: 600px) {
+  .hl-box { padding: 14px; font-size: 1.1rem; }
+  .fix-card .fix-head { padding: 12px 14px; }
+  .fix-list { padding: 12px 8px 2px; }
+  .btn-fixall { width: calc(100% - 28px); margin-left: 14px; margin-right: 14px; }
+  .fixed-sec { padding-left: 14px; padding-right: 14px; }
+  .fix-actions { padding: 12px 14px 16px; }
+  .fix-card > .fix-note, .fix-none, .fix-count { padding-left: 14px; padding-right: 14px; }
+}
