@@ -257,6 +257,7 @@ export function deriveTipRules(existing,tips=TIPS){
 
 // 유니코드 문자, 결합 부호, 숫자 및 밑줄은 단어의 일부로 취급한다.
 const wordChar = /[\p{L}\p{M}\p{N}_]/u;
+import { findSpacingErrors } from './spacing.mjs';
 const previousCodePoint = (text, i) => {
   if (i <= 0) return "";
   const last = text.charCodeAt(i - 1);
@@ -396,7 +397,27 @@ function scan(rules,text,opts={}) {
   const allow=acceptedRanges(text);
   return allow.length?kept.filter(e=>!allow.some(([a,b])=>e.start>=a&&e.end<=b)):kept;
 }
-export function findQuickErrors(text,opts={}) { return scan(QUICK_RULES,text,opts); }
+// 낱말 목록에 없는 일반 띄어쓰기(연속 공백, 떨어진 조사)를 규칙 결과에 합칩니다. 규칙 후보가 우선이고 겹치면 중복 없이 한 항목으로 둡니다.
+function addSpacingErrors(text,base,opts={}) {
+  const extra=findSpacingErrors(text);
+  if(!extra.length) return base;
+  const ranges=protectedRanges(text);
+  const out=base.map(e=>({...e}));
+  const overlap=(a,b)=>a.start<b.end&&b.start<a.end;
+  for(const x of extra) {
+    const isProtected=overlapsProtectedRange(ranges,x.start,x.end);
+    if(isProtected && !opts.includeProtected) continue;
+    // 규칙 후보가 앞말 끝에서 끝나면(예: 쵸콜렛 이랑) 그 교정 뒤에 조사만 이어 붙여 한 항목으로 합친다.
+    const head=x.kind==='particle'?out.find(e=>!e.protected&&e.end===x.prevEnd&&e.start>=x.start):null;
+    if(head && !isProtected) { head.end=x.end; head.wrong=text.slice(head.start,x.end); head.right=head.right+x.tailRight; continue; }
+    if(out.some(e=>overlap(e,x))) continue;
+    const { prevEnd, tailRight, ...item }=x;
+    if(isProtected) item.protected=true;
+    out.push(item);
+  }
+  return out.sort((a,b)=>a.start-b.start||b.end-a.end);
+}
+export function findQuickErrors(text,opts={}) { return addSpacingErrors(text,scan(QUICK_RULES,text,opts),opts); }
 // 규칙 묶음 검증용(리서치 규칙 편입 도구와 테스트가 사용)
 export function scanRules(rules,text,opts={}) { return scan(rules,text,opts); }
 export { mkRule };

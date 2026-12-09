@@ -468,7 +468,7 @@ export default function Home() {
           </div>
           {reviewing ? (
             <div className="hl-box" aria-label="검사한 글 (틀린 곳은 붉은 글자)" lang="ko">
-              {segments.map((seg, i) => seg.id ? <span key={i} className={seg.status === 'apply' ? 'hl-bad' : 'hl-skip'}>{seg.text}</span> : <span key={i}>{seg.text}</span>)}
+              {segments.map((seg, i) => seg.id ? <span key={i} data-kind={seg.kind} className={seg.status === 'apply' ? 'hl-bad' : 'hl-skip'}>{seg.text}</span> : <span key={i}>{seg.text}</span>)}
             </div>
           ) : (
             <div className="ta-wrap">
@@ -553,17 +553,17 @@ export default function Home() {
                     <div className="err-num">{i + 1}</div>
                     <div className="err-body">
                       <div className="err-words">
-                        <span className="word-wrong">{it.wrong}</span>
+                        <span className="word-wrong">{it.showWrong ?? it.wrong}</span>
                         <span style={{color:'var(--ink-faint)'}}>→</span>
-                        <span className="word-right">{it.right}</span>
+                        <span className="word-right">{it.showRight ?? it.right}</span>
                         {TAGS[it.status] && <span className="fix-tag">{TAGS[it.status]}</span>}
                       </div>
                       <div className="err-reason">{it.reason}</div>
                       {it.note && <div className="fix-note">{it.note}</div>}
                       {it.link && <p><a href={it.link.sourceUrl} target="_blank" rel="noopener noreferrer">관련 자료 보기: {it.link.sourceName}</a></p>}
                     </div>
-                    <button className="btn-star" aria-label="저장하기" onClick={() => toggleSave({wrong:it.wrong,right:it.right,explain:it.reason,type:'맞춤법'})}>
-                      {isItemSaved(it.wrong, it.right) ? '⭐' : '☆'}
+                    <button className="btn-star" aria-label="저장하기" onClick={() => toggleSave({wrong:it.showWrong ?? it.wrong,right:it.showRight ?? it.right,explain:it.reason,type:'맞춤법'})}>
+                      {isItemSaved(it.showWrong ?? it.wrong, it.showRight ?? it.right) ? '⭐' : '☆'}
                     </button>
                   </div>
                 ))}

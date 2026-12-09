@@ -45,6 +45,9 @@ export function buildFixItems({ text, ai = null, verify = {}, stage = '', source
   const quick = findQuickErrors(text, { includeProtected: true });
   const items = quick.map(q => {
     const item = { id: 'q-' + q.start + '-' + q.end, start: q.start, end: q.end, wrong: q.wrong, right: q.right, reason: q.reason, source: 'quick', status: q.protected ? 'protected' : 'apply', note: q.protected ? NOTE.protected : '' };
+    // 공백처럼 눈에 안 보이는 항목은 화면에 보여 줄 문구와 붉은 표시 종류를 함께 둔다.
+    if (q.kind) item.kind = q.kind;
+    if (q.showWrong) { item.showWrong = q.showWrong; item.showRight = q.showRight; }
     const link = sourceFor?.(q);
     if (link) item.link = link;
     return item;
@@ -89,7 +92,7 @@ export function highlightSegments(text, items) {
   for (const i of marks) {
     if (i.start < pos) continue;
     if (i.start > pos) segs.push({ text: text.slice(pos, i.start) });
-    segs.push({ text: text.slice(i.start, i.end), id: i.id, status: i.status });
+    segs.push({ text: text.slice(i.start, i.end), id: i.id, status: i.status, kind: i.kind });
     pos = i.end;
   }
   if (pos < text.length) segs.push({ text: text.slice(pos) });
