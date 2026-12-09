@@ -52,3 +52,6 @@
   .fix-actions { padding: 12px 14px 16px; }
   .fix-card > .fix-note, .fix-none, .fix-count { padding-left: 14px; padding-right: 14px; }
 }
+
+/* 320px·최대 글자 크기에서 '다른 팁 보기' 버튼이 가로로 넘치지 않게 합니다. */
+@media (max-width: 360px) { .btn-refresh { padding: 5px 10px; flex-shrink: 1; min-width: 0; } }
