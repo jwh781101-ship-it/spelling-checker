@@ -56,6 +56,8 @@ export function buildFixItems({ text, ai = null, verify = {}, stage = '', source
     const base = { id: err.id, wrong: err.wrong, right: err.right, reason: String(err.explain || err.reason || 'AI가 찾은 표현이에요.'), source: 'ai', start: err.start, end: err.end };
     if (!validSpan(text, err) || err.overlap || err.locationUnresolved) { items.push({ ...base, status: 'review', note: err.overlap ? NOTE.conflict : NOTE.place }); continue; }
     if (overlapsProtectedRange(ranges, err.start, err.end)) { items.push({ ...base, status: 'protected', note: NOTE.protected }); continue; }
+    // 빠른 규칙이 이미 보여 준 낱말 안쪽만 가리키는 AI 제안은 목록에서 뺀다(빠른 규칙의 교정이 우선).
+    if (validSpan(text, err) && quick.some(q => !q.protected && q.start <= err.start && err.end <= q.end)) continue;
     if (quick.some(q => !q.protected && overlaps(q, err))) { items.push({ ...base, status: 'review', note: NOTE.conflict }); continue; }
     const v = verify[err.id];
     if (!v) { items.push(waiting ? { ...base, status: 'checking', note: NOTE.checking } : { ...base, status: 'review', note: NOTE.unverified }); continue; }

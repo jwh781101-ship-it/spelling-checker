@@ -122,3 +122,11 @@ test('빈 입력은 안전하게 처리한다', () => {
   assert.equal(applyFixAll('', []).text, ''); assert.equal(applyFixAll(undefined, null).count, 0);
   assert.deepEqual(countByStatus(null), { apply: 0, protected: 0, review: 0, checking: 0 });
 });
+
+test('빠른 규칙이 보여 준 낱말 안쪽만 가리키는 AI 제안은 목록에서 뺀다 (컨셉이 vs 컨셉>컨셉트)', () => {
+  const text = '컨셉이 좋다';
+  const e = { id: 'a1', wrong: '컨셉', right: '컨셉트', start: 0, end: 2, explain: 'x' };
+  const items = buildFixItems({ text, ai: ai(text, [e]), stage: 'done' });
+  assert.deepEqual(items.map(i => [i.wrong, i.right, i.source]), [['컨셉이', '콘셉트가', 'quick']]);
+  assert.equal(applyFixAll(text, items).text, '콘셉트가 좋다');
+});
