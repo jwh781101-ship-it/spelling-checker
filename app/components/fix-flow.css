@@ -5,6 +5,7 @@
   white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all;
 }
 .hl-bad { color: #c4161c; font-weight: 700; text-decoration: underline wavy #c4161c; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.hl-box span[data-kind="space"] { background: rgba(196, 22, 28, 0.22); border-radius: 3px; box-shadow: 0 0 0 1px rgba(196, 22, 28, 0.45); }
 .hl-skip { color: #c4161c; font-weight: 600; text-decoration: underline dashed #c4161c; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 .fix-card .fix-head { padding: 14px 20px; background: #f5ede0; border-bottom: 1.5px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
