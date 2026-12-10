@@ -163,10 +163,10 @@ test('화면: 버튼 2개, 촬영 입력만 capture, 한 장만, 전송 안내�
   assert.match(page, /type="file" accept="image\/\*" capture="environment"/);
   assert.match(page, /type="file" accept="image\/\*" hidden aria-label="사진 고르기 파일 선택"/);
   assert.equal((page.match(/\bmultiple\b/g) || []).length, 0);
-  assert.match(page, /사진 속 글은 AI\(Anthropic\)에 전송되어 글자로 읽힙니다/);
+  assert.doesNotMatch(page, /className="photo-hint"/);
   assert.match(page, /사진이 흐리면 글자를 잘못 읽을 수 있어요, 아래 글을 확인하세요/);
   assert.match(page, /사진 지우기/);
-  assert.match(page, /입력한 글은 외부 AI 서비스로 전송됩니다\. 개인정보·민감정보는 입력하지 마세요\./);
+  assert.match(page, /사진과 입력한 글은 외부 AI\(Anthropic\)에 전송됩니다\. 개인정보·민감정보는 넣지 마세요\./);
   assert.match(page, /checkSpellingDirect\(merged\.text\)/);
 });
 
