@@ -21,8 +21,17 @@ test('저장 건수는 제목 옆에 있고 삭제는 항목이 있을 때 제�
 test('팁 출처와 경조사 개인정보·AI·직접 발송 안내를 유지한다',()=>{
  assert.match(css,/\.tips-src \{[^}]*overflow-wrap: anywhere; word-break: keep-all/);
  assert.match(page,/예문은 AI 없이 이용합니다/);
- assert.match(page,/검사는 직접 시작하며, 외부 AI로 전송됩니다/);
- assert.match(page,/개인정보·민감정보는 입력하지 마세요/);
+ assert.match(page,/글을 검사하면 외부 AI\(Anthropic\)에 전송됩니다/);
+ assert.match(page,/개인정보·민감정보는 넣지 마세요/);
  assert.match(templates,/자동 발송되지 않습니다/);
  assert.match(templates,/직접 전송해 주세요/);
+});
+
+test('상황 검색과 모바일 펼치기에서 선택값을 유지한다',()=>{
+ assert.match(templates,/aria-expanded=\{showAllCategories\}/);
+ assert.match(templates,/aria-controls="mt-category-list"/);
+ assert.match(templates,/categoryQuery/);
+ assert.match(templates,/선택한 상황:/);
+ const css=readFileSync(new URL('../app/components/message-templates.css',import.meta.url),'utf8');
+ assert.match(css,/nth-child\(n\+7\):not\(\[aria-pressed='true'\]\)/);
 });
