@@ -27,3 +27,8 @@
 @media (max-width: 480px) {
   .input-split { padding: 14px 14px 10px; gap: 8px; }
 }
+
+/* PC에서는 화면 높이와 글자 크기에 맞게 입력 공간을 확보합니다. */
+@media (min-width: 601px) {
+  .input-split textarea { min-height: max(14rem, clamp(260px, 38vh, 440px)); }
+}
