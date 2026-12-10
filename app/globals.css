@@ -222,3 +222,17 @@ textarea::placeholder { color: var(--ink-faint); font-family: 'Noto Sans KR', sa
   .result-card > .errors-sec { padding: 14px 8px; }
   .error-item:has(> .btn-star) { padding: 10px; }
 }
+
+/* 작은 화면에서도 글자 크기 조절을 누르기 쉽게 유지합니다. */
+.ai-disclosure { padding: 8px 20px; color: var(--ink-light); font-size: 0.72rem; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 10px; text-align: left; }
+  header::before { height: 4px; }
+  .header-brand { min-width: 0; }
+  .logo { font-size: clamp(19px, 1.1rem, 26px); line-height: 1.25; }
+  .tagline { font-size: 0.65rem; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+  .font-ctrl { flex: none; gap: 8px; margin: 0; }
+  .font-lbl { display: none; }
+  .font-btn { width: 48px; min-width: 48px; height: 44px; padding: 0; font-size: clamp(16px, 0.8rem, 22px); }
+  .ai-disclosure { padding: 8px 14px; }
+}
