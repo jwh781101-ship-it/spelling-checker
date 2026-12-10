@@ -120,7 +120,7 @@ export default function MessageTemplates({ onUse, onClose, onFindDictionary }) {
           </button>)}
         </div>
         {categoryQuery.trim() && !categories.some(category => { const label = category.id === 'bereavement-comfort' ? '부고 받고 보내는 위로' : category.id === 'funeral-gratitude' ? '장례 마친 사람이 감사' : category.label; return label.replace(/\s/g, '').includes(categoryQuery.trim().replace(/\s/g, '')); }) && <p role="status">검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>}
-        {!categoryQuery.trim() && <button type="button" className="mt-button mt-more" aria-expanded={showAllCategories} aria-controls="mt-category-list" onClick={() => setShowAllCategories(value => !value)}>{showAllCategories ? '상황 접기' : '다른 상황 8개 더 보기'}</button>}
+        {!categoryQuery.trim() && <button type="button" className="mt-button mt-more" aria-expanded={showAllCategories} aria-controls="mt-category-list" onClick={() => setShowAllCategories(value => !value)}>{showAllCategories ? '상황 접기' : '모든 상황 보기 (14개)'}</button>}
         </section>
         <section className="mt-choice-section" aria-labelledby="mt-length-heading">
           <h3 id="mt-length-heading" className="mt-section-title">2. 문구 길이 선택</h3>
