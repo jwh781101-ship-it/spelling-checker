@@ -455,8 +455,10 @@ export default function Home() {
   return (
     <>
       <header>
-        <div className="logo">바른 한마디 ✏️</div>
-        <p className="tagline">맞춤법은 바르게, 축하와 위로는 알맞게</p>
+        <div className="header-brand">
+          <div className="logo">바른 한마디 ✏️</div>
+          <p className="tagline">맞춤법은 바르게, 축하와 위로는 알맞게</p>
+        </div>
         <div className="font-ctrl">
           <span className="font-lbl">글자 크기</span>
           <button className="font-btn" aria-label="글자 작게" onClick={() => setFontScale(s => Math.max(-2, s-1))} disabled={fontScale <= -2}>가-</button>
@@ -545,7 +547,6 @@ export default function Home() {
             </div>
             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden aria-label="사진 찍기 파일 선택" onChange={onPhotoInput} />
             <input ref={galleryInputRef} type="file" accept="image/*" hidden aria-label="사진 고르기 파일 선택" onChange={onPhotoInput} />
-            <p className="photo-hint">사진 속 글은 AI(Anthropic)에 전송되어 글자로 읽힙니다.</p>
           </div>}
           {photoNotes.length > 0 && mode === 'check' && <div className="photo-notes" role="status">{photoNotes.map((n, i) => <p key={i}>{n}</p>)}</div>}
           {reviewing ? (
@@ -593,9 +594,7 @@ export default function Home() {
             </button>
             {isRecording && <span className="rec-status show">● 녹음 중...</span>}
           </div>}
-          {!reviewing && <p style={{ margin: '12px 0', padding: '12px 14px', border: '1px solid #a56b35', borderRadius: 8, background: '#fff8e8', color: '#55300f', lineHeight: 1.6 }}>
-            입력한 글은 외부 AI 서비스로 전송됩니다. 개인정보·민감정보는 입력하지 마세요.
-          </p>}
+          {!reviewing && <p className="ai-disclosure">사진과 입력한 글은 외부 AI(Anthropic)에 전송됩니다. 개인정보·민감정보는 넣지 마세요.</p>}
           {reviewing && <div className="btn-row">
             <button className="btn-mode" onClick={stopReview}>글 고치기</button>
           </div>}

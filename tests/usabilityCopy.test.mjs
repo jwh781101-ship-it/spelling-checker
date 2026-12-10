@@ -5,7 +5,7 @@ const page=readFileSync(new URL('../app/page.js',import.meta.url),'utf8');
 const templates=readFileSync(new URL('../app/components/MessageTemplates.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
 test('첫 안내는 외부 전송과 개인정보 경고만 간결히 표시한다',()=>{
- assert.match(page,/입력한 글은 외부 AI 서비스로 전송됩니다\. 개인정보·민감정보는 입력하지 마세요\./);
+ assert.match(page, /사진과 입력한 글은 외부 AI\(Anthropic\)에 전송됩니다\. 개인정보·민감정보는 넣지 마세요\./);
  assert.match(page,/결과가 정확하다는 보장은 아닙니다/);
  assert.doesNotMatch(page,/API 이용 비용이 추가로 발생|추가 AI 비용과|서비스로 전송하며 API 이용 비용/);
 });
