@@ -187,3 +187,8 @@ test('입력창 오른쪽 고정 열에 검사·사전 버튼이 있고, 사진 
   assert.match(css, /\.action-col \{[^}]*clamp\(72px, 24vw, 92px\)/);
   assert.match(css, /\.action-stick \{[^}]*position: sticky/);
 });
+test("PC 입력창은 화면과 글자 크기에 맞추고 모바일 높이는 유지한다", () => {
+  const css = read("app/components/photo.css");
+  assert.match(css, /@media \(min-width: 601px\)\s*\{\s*\.input-split textarea \{ min-height: max\(14rem, clamp\(260px, 38vh, 440px\)\); \}/);
+  assert.match(read("app/globals.css"), /@media \(max-width: 600px\)\s*\{\s*textarea \{ min-height: 200px;/);
+});
