@@ -9,6 +9,8 @@ import './message-templates.css';
 export default function MessageTemplates({ onUse, onClose, onFindDictionary }) {
   const [categoryId, setCategoryId] = useState(categories[0].id);
   const [length, setLength] = useState('short');
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [categoryQuery, setCategoryQuery] = useState('');
   const [tab, setTab] = useState('write');
   const [selected, setSelected] = useState(() => filterTemplates(categories[0].id, 'short')[0] || null);
   const [body, setBody] = useState(() => filterTemplates(categories[0].id, 'short')[0]?.body || '');
@@ -109,11 +111,16 @@ export default function MessageTemplates({ onUse, onClose, onFindDictionary }) {
       <div hidden={tab !== 'write'}>
         <section className="mt-choice-section" aria-labelledby="mt-situation-heading">
           <h3 id="mt-situation-heading" className="mt-section-title">1. 상황 선택</h3>
-          <div className="mt-categories" role="group" aria-labelledby="mt-situation-heading">
-          {categories.map((category) => <button type="button" className="mt-category" aria-pressed={categoryId === category.id} key={category.id} onClick={() => requestAction({kind:'category', value:category.id})}>
+          <label className="mt-search-label" htmlFor="mt-category-search">상황 검색</label>
+          <input id="mt-category-search" className="mt-search" type="search" value={categoryQuery} onChange={e => setCategoryQuery(e.target.value)} placeholder="예: 결혼, 조문, 감사" />
+          <p className="mt-current">선택한 상황: {categories.find(category => category.id === categoryId)?.label}</p>
+          <div id="mt-category-list" className={`mt-categories${showAllCategories || categoryQuery.trim() ? ' is-expanded' : ''}`} role="group" aria-labelledby="mt-situation-heading">
+          {categories.filter(category => { const label = category.id === 'bereavement-comfort' ? '부고 받고 보내는 위로' : category.id === 'funeral-gratitude' ? '장례 마친 사람이 감사' : category.label; return label.replace(/\s/g, '').includes(categoryQuery.trim().replace(/\s/g, '')); }).map((category) => <button type="button" className="mt-category" aria-pressed={categoryId === category.id} key={category.id} onClick={() => requestAction({kind:'category', value:category.id})}>
             {category.id === 'bereavement-comfort' ? '부고 받고 보내는 위로' : category.id === 'funeral-gratitude' ? '장례 마친 사람이 감사' : category.label}
           </button>)}
         </div>
+        {categoryQuery.trim() && !categories.some(category => { const label = category.id === 'bereavement-comfort' ? '부고 받고 보내는 위로' : category.id === 'funeral-gratitude' ? '장례 마친 사람이 감사' : category.label; return label.replace(/\s/g, '').includes(categoryQuery.trim().replace(/\s/g, '')); }) && <p role="status">검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>}
+        {!categoryQuery.trim() && <button type="button" className="mt-button mt-more" aria-expanded={showAllCategories} aria-controls="mt-category-list" onClick={() => setShowAllCategories(value => !value)}>{showAllCategories ? '상황 접기' : '다른 상황 8개 더 보기'}</button>}
         </section>
         <section className="mt-choice-section" aria-labelledby="mt-length-heading">
           <h3 id="mt-length-heading" className="mt-section-title">2. 문구 길이 선택</h3>

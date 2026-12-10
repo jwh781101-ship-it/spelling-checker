@@ -32,3 +32,10 @@
 @media (min-width: 601px) {
   .input-split textarea { min-height: max(14rem, clamp(260px, 38vh, 440px)); }
 }
+
+/* 주요 동작은 강조하고 보조 동작은 차분하게 표시합니다. */
+.ui-icon { display: inline-block; width: 1em; height: 1em; flex: none; vertical-align: -.13em; }
+.input-split .action-btn:first-child, .input-split .action-btn:first-child.active { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.input-split .action-btn:last-child, .input-split .action-btn:last-child.active { background: var(--paper); color: var(--ink-light); border-color: var(--border); box-shadow: none; }
+.photo-btn { border-color: var(--border); color: var(--ink-light); }
+.input-split .action-btn:focus-visible, .photo-btn:focus-visible, .voice-btn:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
