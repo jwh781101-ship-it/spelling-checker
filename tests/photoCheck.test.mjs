@@ -159,7 +159,7 @@ test('기기에서 줄이기: 긴 변 1600px로 비율 유지, 작은 사진은 
 
 test('화면: 버튼 2개, 촬영 입력만 capture, 한 장만, 전송 안내와 개인정보 문구 유지', () => {
   const page = read('app/page.js');
-  assert.match(page, /📷 사진 찍기/); assert.match(page, /🖼️ 사진 고르기/);
+  assert.match(page, /<Icon name="camera" /> 사진 찍기/); assert.match(page, /<Icon name="image" /> 사진 고르기/);
   assert.match(page, /type="file" accept="image\/\*" capture="environment"/);
   assert.match(page, /type="file" accept="image\/\*" hidden aria-label="사진 고르기 파일 선택"/);
   assert.equal((page.match(/\bmultiple\b/g) || []).length, 0);
