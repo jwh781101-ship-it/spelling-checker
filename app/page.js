@@ -14,6 +14,11 @@ import './components/photo.css';
 import { mergeTranscription } from './lib/ocr.mjs';
 import { shrinkPhoto, isHeicLike, PHOTO_DECODE_MESSAGE } from './lib/photoClient.mjs';
 
+function Icon({ name }) {
+  const paths = { pencil: <><path d="M4 20l4-.8L19 8l-3-3L5 16z"/><path d="M14.5 6.5l3 3"/></>, camera: <><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3"/></>, image: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M4 18l5-5 3 3 3-3 5 5"/></>, mic: <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4m-3 0h6"/></>, stop: <rect x="6" y="6" width="12" height="12" rx="1"/>, star: <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>, bulb: <><path d="M9 18h6M10 21h4M8 15c-1.2-1.1-2-2.7-2-4.5a6 6 0 0112 0c0 1.8-.8 3.4-2 4.5-.7.6-1 1.1-1 2H9c0-.9-.3-1.4-1-2z"/></>, refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a7 7 0 0112-2l3 5M19 15a7 7 0 01-12 2l-3-5"/></> };
+  return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+}
+
 function friendlyError(e) {
   const m = String(e?.message || e || '');
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '인터넷 연결이 불안정해요. 와이파이나 데이터를 확인한 뒤 다시 눌러 주세요.';
@@ -456,7 +461,7 @@ export default function Home() {
     <>
       <header>
         <div className="header-brand">
-          <div className="logo">바른 한마디 ✏️</div>
+          <div className="logo">바른 한마디 <Icon name="pencil" /></div>
           <p className="tagline">맞춤법은 바르게, 축하와 위로는 알맞게</p>
         </div>
         <div className="font-ctrl">
@@ -478,7 +483,7 @@ export default function Home() {
         </div>}
         {(showTemplates || showExpressionSearch) && !loading && errorMsg && <div className="notice-card" role="alert"><p>{errorMsg.text}</p><button type="button" className="check-cancel" onClick={closeTemplates}>글 검사로 돌아가기</button></div>}
         <div hidden={!showTemplates} className="phrase-panel">
-          <p className="phrase-panel-note">예문은 AI 없이 이용합니다. 검사는 직접 시작하며, 외부 AI로 전송됩니다. 개인정보·민감정보는 입력하지 마세요.</p>
+          <p className="phrase-panel-note">예문은 AI 없이 이용합니다. 글을 검사하면 외부 AI(Anthropic)에 전송됩니다. 개인정보·민감정보는 넣지 마세요.</p>
           {pendingTemplate !== null && <section className="template-confirm" role="alert" tabIndex={-1} ref={templatePromptRef} aria-label="기존 글 보존 확인">
             <h3>입력해 둔 글이 있습니다</h3>
             <p>선택한 문구를 어떻게 넣을까요? 글을 바꾸거나 붙이면 이전 검사 결과는 초기화됩니다.</p>
@@ -529,7 +534,7 @@ export default function Home() {
         {/* 입력 카드: 검사 전에는 입력창, 검사 후에는 틀린 곳이 붉게 표시된 글 */}
         <div className="card input-card">
           <div className="card-head">
-            <span className="icon">📝</span>
+            <span className="icon"><Icon name="pencil" /></span>
             <h2>{reviewing ? '검사한 글' : mode === 'check' ? '글을 입력해 주세요' : '단어를 입력해 주세요'}</h2>
             <button className="btn-clear-head" onClick={clearAll}>지우기</button>
           </div>
@@ -542,8 +547,8 @@ export default function Home() {
           </div>}
           {!reviewing && mode === 'check' && <div className="photo-row">
             <div className="photo-btns">
-              <button type="button" className="photo-btn" onClick={() => cameraInputRef.current?.click()} disabled={aiBusy || photoBusy}>📷 사진 찍기</button>
-              <button type="button" className="photo-btn" onClick={() => galleryInputRef.current?.click()} disabled={aiBusy || photoBusy}>🖼️ 사진 고르기</button>
+              <button type="button" className="photo-btn" onClick={() => cameraInputRef.current?.click()} disabled={aiBusy || photoBusy}><Icon name="camera" /> 사진 찍기</button>
+              <button type="button" className="photo-btn" onClick={() => galleryInputRef.current?.click()} disabled={aiBusy || photoBusy}><Icon name="image" /> 사진 고르기</button>
             </div>
             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden aria-label="사진 찍기 파일 선택" onChange={onPhotoInput} />
             <input ref={galleryInputRef} type="file" accept="image/*" hidden aria-label="사진 고르기 파일 선택" onChange={onPhotoInput} />
@@ -587,9 +592,9 @@ export default function Home() {
             </div>
           )}
           {!reviewing && <div className="voice-row">
-            <span className="voice-label">🎙️ 음성 입력:</span>
+            <span className="voice-label"><Icon name="mic" /> 음성 입력:</span>
             <button className={`voice-btn${isRecording ? ' recording' : ''}`} onClick={toggleVoice}>
-              <span>{isRecording ? '⏹' : '🎤'}</span>
+              <Icon name={isRecording ? 'stop' : 'mic'} />
               <span>{isRecording ? '중지' : '말하기 시작'}</span>
             </button>
             {isRecording && <span className="rec-status show">● 녹음 중...</span>}
@@ -730,7 +735,7 @@ export default function Home() {
         {/* 저장 목록 */}
         <div className="saved-card">
           <div className="saved-head">
-            <div className="saved-head-title">⭐ 저장한 오류 <span className="saved-count">{saved.length}개</span></div>
+            <div className="saved-head-title"><Icon name="star" /> 저장한 오류 <span className="saved-count">{saved.length}개</span></div>
             {saved.length > 0 && <button className="btn-clear-all" onClick={clearAllSaved}>전체 삭제</button>}
           </div>
           <div className="saved-list">
@@ -757,8 +762,8 @@ export default function Home() {
         {/* 오늘의 팁 */}
         <div className="tips-card">
           <div className="tips-head">
-            <div className="tips-title">💡 오늘의 맞춤법 팁 <span>— 국립국어원 기준</span></div>
-            <button className="btn-refresh" onClick={loadTips}>🔄 다른 팁 보기</button>
+            <div className="tips-title"><Icon name="bulb" /> 오늘의 맞춤법 팁 <span>— 국립국어원 기준</span></div>
+            <button className="btn-refresh" onClick={loadTips}><Icon name="refresh" /> 다른 팁 보기</button>
           </div>
           {tips.map((t, i) => (
             <div key={i} className="tip-item">
